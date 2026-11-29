@@ -53,6 +53,9 @@ export const rowMigrationMiddleware =
   };
 
 export default function installRowMigrationMiddleware(config: any) {
+  if (!config.settings) {
+    config.settings = {};
+  }
   if (!config.settings.storeExtenders) {
     config.settings.storeExtenders = [];
   }

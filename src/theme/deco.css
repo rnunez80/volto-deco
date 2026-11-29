@@ -177,6 +177,51 @@ body.view-editview
   margin-right: 0 !important;
 }
 
+/* Add Block (+) button centered directly on the bottom line of the blue selection border */
+.ui.drag.block.inner .ui.basic.button.block-add-button.new-add-block,
+.ui.basic.button.block-add-button.new-add-block,
+.block-add-button.new-add-block {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 50% !important;
+  transform: translate(-50%, 50%) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  line-height: 1 !important;
+  color: #94a3b8 !important;
+  cursor: pointer !important;
+  z-index: 10000 !important;
+}
+
+.ui.drag.block.inner .ui.basic.button.block-add-button.new-add-block:hover,
+.ui.drag.block.inner
+  .ui.basic.button.block-add-button.new-add-block:focus-visible,
+.ui.basic.button.block-add-button.new-add-block:hover,
+.ui.basic.button.block-add-button.new-add-block:focus-visible,
+.block-add-button.new-add-block:hover,
+.block-add-button.new-add-block:focus-visible {
+  color: var(--deco-primary-color, var(--primary-color, #007bc1)) !important;
+}
+
+.ui.basic.button.block-add-button.new-add-block svg,
+.ui.basic.button.block-add-button.new-add-block .icon,
+.block-add-button.new-add-block svg,
+.block-add-button.new-add-block .icon {
+  display: block !important;
+  margin: 0 !important;
+}
+
 /* Drag handle and delete button are visible when block is selected, multi-selected, OR hovered */
 .drag.handle.wrapper.is-selected,
 .drag.handle.wrapper.is-multi-selected,
@@ -556,35 +601,63 @@ body.content-view-edit .block.image img {
   margin-bottom: 0 !important;
 }
 
-/* Prevent nested .block.image or .block.slateTable/.block.table inside EditBlockWrapper from doubling padding or borders */
-.blocks-form .block.image:not(.inner) .block.image,
-#page-edit .block.image:not(.inner) .block.image,
-.row-column .block.image:not(.inner) .block.image {
-  padding-bottom: 0 !important;
-  margin-bottom: 0 !important;
-}
-
+/* Prevent nested .block elements inside leaf Edit blocks (image, video, teaser, slateTable, table) from doubling padding or ::before borders */
+.blocks-form .block.image:not(.inner) .block,
+#page-edit .block.image:not(.inner) .block,
+#page-add .block.image:not(.inner) .block,
+.row-column .block.image:not(.inner) .block,
+.blocks-form .block.video:not(.inner) .block,
+#page-edit .block.video:not(.inner) .block,
+#page-add .block.video:not(.inner) .block,
+.row-column .block.video:not(.inner) .block,
+.blocks-form .block.teaser:not(.inner) .block,
+#page-edit .block.teaser:not(.inner) .block,
+#page-add .block.teaser:not(.inner) .block,
+.row-column .block.teaser:not(.inner) .block,
 .blocks-form .block.slateTable:not(.inner) .block,
 #page-edit .block.slateTable:not(.inner) .block,
+#page-add .block.slateTable:not(.inner) .block,
 .row-column .block.slateTable:not(.inner) .block,
 .blocks-form .block.table:not(.inner) .block,
 #page-edit .block.table:not(.inner) .block,
-.row-column .block.table:not(.inner) .block {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+#page-add .block.table:not(.inner) .block,
+.row-column .block.table:not(.inner) .block,
+.blocks-form .ui.drag.block.inner > .block:not(.inner):not(.row) > .block:not(.inner):not(.row),
+#page-edit .ui.drag.block.inner > .block:not(.inner):not(.row) > .block:not(.inner):not(.row),
+#page-add .ui.drag.block.inner > .block:not(.inner):not(.row) > .block:not(.inner):not(.row) {
   padding-top: 0 !important;
+  padding-right: 0 !important;
   padding-bottom: 0 !important;
+  padding-left: 0 !important;
   margin: 0 !important;
 }
 
+.blocks-form .block.image:not(.inner) .block::before,
+#page-edit .block.image:not(.inner) .block::before,
+#page-add .block.image:not(.inner) .block::before,
+.row-column .block.image:not(.inner) .block::before,
+.blocks-form .block.video:not(.inner) .block::before,
+#page-edit .block.video:not(.inner) .block::before,
+#page-add .block.video:not(.inner) .block::before,
+.row-column .block.video:not(.inner) .block::before,
+.blocks-form .block.teaser:not(.inner) .block::before,
+#page-edit .block.teaser:not(.inner) .block::before,
+#page-add .block.teaser:not(.inner) .block::before,
+.row-column .block.teaser:not(.inner) .block::before,
 .blocks-form .block.slateTable:not(.inner) .block::before,
 #page-edit .block.slateTable:not(.inner) .block::before,
+#page-add .block.slateTable:not(.inner) .block::before,
 .row-column .block.slateTable:not(.inner) .block::before,
 .blocks-form .block.table:not(.inner) .block::before,
 #page-edit .block.table:not(.inner) .block::before,
-.row-column .block.table:not(.inner) .block::before {
+#page-add .block.table:not(.inner) .block::before,
+.row-column .block.table:not(.inner) .block::before,
+.blocks-form .ui.drag.block.inner > .block:not(.inner):not(.row) > .block:not(.inner):not(.row)::before,
+#page-edit .ui.drag.block.inner > .block:not(.inner):not(.row) > .block:not(.inner):not(.row)::before,
+#page-add .ui.drag.block.inner > .block:not(.inner):not(.row) > .block:not(.inner):not(.row)::before {
   display: none !important;
   content: none !important;
+  border: none !important;
 }
 
 /* All image blocks inside a column keep bottom padding (including the last item) */
@@ -2369,6 +2442,31 @@ aside.sidebar-container {
   color: #dc2626;
 }
 
+.deco-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffffff;
+  background-color: var(--deco-primary-color, var(--primary-color, #007bc1));
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, filter 0.15s ease;
+}
+
+.deco-btn-primary:hover {
+  filter: brightness(0.92);
+}
+
+.deco-btn-primary:focus-visible {
+  outline: 2px solid #007bc1;
+  outline-offset: 2px;
+}
+
 /* --------------------------------------------------------------------------
    8. Column Reversal & Responsive Stacking
    -------------------------------------------------------------------------- */
@@ -2400,6 +2498,339 @@ aside.sidebar-container {
 /* --------------------------------------------------------------------------
    9. Stat Cards & Style Presets
    -------------------------------------------------------------------------- */
+:root {
+  --deco-primary-bg: var(--deco-primary-color, var(--primary-color, #007bc1));
+  --deco-primary-text: #ffffff;
+  --deco-gray-bg: #eeeeee;
+  --deco-gray-text: #1e293b;
+  --deco-secondary-bg: #2e3233;
+  --deco-secondary-text: #ffffff;
+  --deco-tertiary-bg: #f59e0b;
+  --deco-tertiary-text: #111111;
+  --deco-blue-bg: #1d3a83;
+  --deco-blue-text: #ffffff;
+  --deco-purple-bg: linear-gradient(89deg, #8b5cf6 0%, #6366f1 100%);
+  --deco-purple-text: #ffffff;
+  --deco-red-blue-bg: linear-gradient(
+    102deg,
+    #dc0022 0%,
+    #e51e2d 48%,
+    #1d3a82 49%,
+    #2a4ea6 72%,
+    #1d3a82 100%
+  );
+  --deco-red-blue-text: #ffffff;
+}
+
+/* Row preset container padding (excluding statCards/statCardsPrimary and full-width horizontal padding) */
+.block.row[class*='-box']:not(.stat-cards-box):not(.stat-cards-primary-box),
+.block.row[class*='has--style_name--']:not(.has--style_name--none):not(
+    .has--style_name--statCards
+  ):not(.has--style_name--statCardsPrimary),
+.row-edit-container[class*='-box']:not(.stat-cards-box):not(
+    .stat-cards-primary-box
+  ),
+.row-edit-container[class*='has--style_name--']:not(.has--style_name--none):not(
+    .has--style_name--statCards
+  ):not(.has--style_name--statCardsPrimary) {
+  padding: 2.5rem 1.5rem !important;
+  box-sizing: border-box !important;
+}
+
+.block.row.has--block-width--full[class*='-box']:not(.stat-cards-box):not(
+    .stat-cards-primary-box
+  ),
+.block.row.has--block-width--full[class*='has--style_name--']:not(
+    .has--style_name--none
+  ):not(.has--style_name--statCards):not(.has--style_name--statCardsPrimary),
+.row-edit-container.has--block-width--full[class*='-box']:not(
+    .stat-cards-box
+  ):not(.stat-cards-primary-box),
+.row-edit-container.has--block-width--full[class*='has--style_name--']:not(
+    .has--style_name--none
+  ):not(.has--style_name--statCards):not(.has--style_name--statCardsPrimary) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Standalone Edit-mode block preset box styling (inner .block owns background/padding so outer gutter tools stay unclipped) */
+[class*='block-editor-']:not(.block-editor-row)[class*='-box']:not(
+    .stat-cards-box
+  ):not(.stat-cards-primary-box)
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row)[class*='has--style_name--']:not(
+    .has--style_name--none
+  ):not(.has--style_name--statCards):not(.has--style_name--statCardsPrimary)
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  padding: 1.75rem 1.5rem !important;
+  border-radius: var(--deco-radius-card, 8px) !important;
+  box-sizing: border-box !important;
+}
+
+[class*='block-editor-'].has--block-width--full:not(.block-editor-row)[class*='-box']:not(
+    .stat-cards-box
+  ):not(.stat-cards-primary-box)
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-'].has--block-width--full:not(.block-editor-row)[class*='has--style_name--']:not(
+    .has--style_name--none
+  ):not(.has--style_name--statCards):not(.has--style_name--statCardsPrimary)
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-'].full-width:not(.block-editor-row)[class*='-box']:not(
+    .stat-cards-box
+  ):not(.stat-cards-primary-box)
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-'].full-width:not(.block-editor-row)[class*='has--style_name--']:not(
+    .has--style_name--none
+  ):not(.has--style_name--statCards):not(.has--style_name--statCardsPrimary)
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  border-radius: 0 !important;
+}
+
+/* Primary Box */
+.block.row.primary-box,
+.block.row.has--style_name--primaryBox,
+.row-edit-container.primary-box,
+.row-edit-container.has--style_name--primaryBox,
+.styled.primary-box,
+[class*='styled-'].primary-box,
+.styled.has--style_name--primaryBox,
+[class*='styled-'].has--style_name--primaryBox,
+.block.primary-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--primaryBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).primary-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--primaryBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-primary-bg) !important;
+  background-color: var(--deco-primary-bg) !important;
+  color: var(--deco-primary-text) !important;
+}
+
+/* Gray Box */
+.block.row.gray-box,
+.block.row.has--style_name--grayBox,
+.row-edit-container.gray-box,
+.row-edit-container.has--style_name--grayBox,
+.styled.gray-box,
+[class*='styled-'].gray-box,
+.styled.has--style_name--grayBox,
+[class*='styled-'].has--style_name--grayBox,
+.block.gray-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--grayBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).gray-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--grayBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-gray-bg) !important;
+  background-color: var(--deco-gray-bg) !important;
+  color: var(--deco-gray-text) !important;
+}
+
+/* Secondary Box */
+.block.row.secondary-box,
+.block.row.has--style_name--secondaryBox,
+.row-edit-container.secondary-box,
+.row-edit-container.has--style_name--secondaryBox,
+.styled.secondary-box,
+[class*='styled-'].secondary-box,
+.styled.has--style_name--secondaryBox,
+[class*='styled-'].has--style_name--secondaryBox,
+.block.secondary-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--secondaryBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).secondary-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--secondaryBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-secondary-bg) !important;
+  background-color: var(--deco-secondary-bg) !important;
+  color: var(--deco-secondary-text) !important;
+}
+
+/* Tertiary Box */
+.block.row.tertiary-box,
+.block.row.has--style_name--tertiaryBox,
+.row-edit-container.tertiary-box,
+.row-edit-container.has--style_name--tertiaryBox,
+.styled.tertiary-box,
+[class*='styled-'].tertiary-box,
+.styled.has--style_name--tertiaryBox,
+[class*='styled-'].has--style_name--tertiaryBox,
+.block.tertiary-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--tertiaryBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).tertiary-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--tertiaryBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-tertiary-bg) !important;
+  background-color: var(--deco-tertiary-bg) !important;
+  color: var(--deco-tertiary-text) !important;
+}
+
+/* Blue Box */
+.block.row.blue-box,
+.block.row.has--style_name--blueBox,
+.row-edit-container.blue-box,
+.row-edit-container.has--style_name--blueBox,
+.styled.blue-box,
+[class*='styled-'].blue-box,
+.styled.has--style_name--blueBox,
+[class*='styled-'].has--style_name--blueBox,
+.block.blue-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--blueBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).blue-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--blueBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-blue-bg) !important;
+  background-color: var(--deco-blue-bg) !important;
+  color: var(--deco-blue-text) !important;
+}
+
+/* Purple Box */
+.block.row.purple-box,
+.block.row.has--style_name--purpleBox,
+.row-edit-container.purple-box,
+.row-edit-container.has--style_name--purpleBox,
+.styled.purple-box,
+[class*='styled-'].purple-box,
+.styled.has--style_name--purpleBox,
+[class*='styled-'].has--style_name--purpleBox,
+.block.purple-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--purpleBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).purple-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--purpleBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-purple-bg) !important;
+  color: var(--deco-purple-text) !important;
+}
+
+/* Red / Blue Box */
+.block.row.red-blue-box,
+.block.row.has--style_name--redBlueBox,
+.row-edit-container.red-blue-box,
+.row-edit-container.has--style_name--redBlueBox,
+.styled.red-blue-box,
+[class*='styled-'].red-blue-box,
+.styled.has--style_name--redBlueBox,
+[class*='styled-'].has--style_name--redBlueBox,
+.block.red-blue-box:not(.row):not([class*='block-editor-']),
+.block.has--style_name--redBlueBox:not(.row):not([class*='block-editor-']),
+[class*='block-editor-']:not(.block-editor-row).red-blue-box
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner),
+[class*='block-editor-']:not(.block-editor-row).has--style_name--redBlueBox
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner) {
+  background: var(--deco-red-blue-bg) !important;
+  color: var(--deco-red-blue-text) !important;
+}
+
+/* High-contrast typography & Slate placeholders for dark-background presets
+   (scoped strictly to content elements so choosers/popups/column buttons keep light UI colors) */
+:is(
+    .primary-box,
+    .has--style_name--primaryBox,
+    .secondary-box,
+    .has--style_name--secondaryBox,
+    .blue-box,
+    .has--style_name--blueBox,
+    .purple-box,
+    .has--style_name--purpleBox,
+    .red-blue-box,
+    .has--style_name--redBlueBox
+  )
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    li,
+    blockquote,
+    .headline,
+    .documentFirstHeading,
+    .documentDescription,
+    .slate-editor,
+    [data-slate-editor='true'],
+    .empty-col-hint
+  ) {
+  color: #ffffff !important;
+}
+
+:is(
+    .primary-box,
+    .has--style_name--primaryBox,
+    .secondary-box,
+    .has--style_name--secondaryBox,
+    .blue-box,
+    .has--style_name--blueBox,
+    .purple-box,
+    .has--style_name--purpleBox,
+    .red-blue-box,
+    .has--style_name--redBlueBox
+  )
+  a {
+  color: inherit !important;
+  text-decoration: underline;
+}
+
+:is(
+    .primary-box,
+    .has--style_name--primaryBox,
+    .secondary-box,
+    .has--style_name--secondaryBox,
+    .blue-box,
+    .has--style_name--blueBox,
+    .purple-box,
+    .has--style_name--purpleBox,
+    .red-blue-box,
+    .has--style_name--redBlueBox
+  )
+  [data-slate-placeholder='true'] {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
 .block.row.stat-cards-box,
 .block.row.has--style_name--statCards,
 .row-edit-container.stat-cards-box,
@@ -2466,8 +2897,8 @@ body.content-view-edit
   height: 75px !important;
   border: none !important;
   background-color: var(
-    #cd291e,
-    var(#cd291e, #cd291e)
+    --deco-primary-color,
+    var(--primary-color, #cd291e)
   ) !important;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 1000 1000' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.05'/%3E%3C/svg%3E"),
     radial-gradient(at 0% 100%, rgba(227, 24, 55, 0.8) 0, transparent 50%),
@@ -2490,7 +2921,7 @@ html.dark .ui.drag.block.inner .block.row.stat-cards-primary-box::before,
 html.dark
   .ui.drag.block.inner
   .block.row.has--style_name--statCardsPrimary::before {
-  background-color: var(#cd291e, #912018) !important;
+  background-color: var(--deco-primary-color-dark, #912018) !important;
   background-image: none !important;
   box-shadow: none !important;
 }
@@ -2974,16 +3405,22 @@ html.dark .block.row.stat-cards-primary-box .row-column p {
   box-sizing: border-box !important;
 }
 
-/* Prevent double-padding when a styled wrapper (.styled-*) wraps a .block child */
+/* Prevent double-padding when a styled wrapper (.styled-*) wraps a .block child
+   or inside styled leaf blocks that render an inner .block wrapper */
 .styled > .block:not(.row),
-[class*='styled-'] > .block:not(.row) {
+[class*='styled-'] > .block:not(.row),
+.block.image:not(.inner) .block,
+.block.video:not(.inner) .block,
+.block.teaser:not(.inner) .block,
+.block.slateTable:not(.inner) .block,
+.block.table:not(.inner) .block {
   padding: 0 !important;
+  margin: 0 !important;
 }
 
-/* 2b. Uniform side padding (1.5rem) on unstyled rows and unstyled standalone blocks
-   across both Desktop and Mobile in View and Edit modes.
-   In Edit Mode, target only .row-edit-container (not Volto's outer .block.row wrapper)
-   so unstyled rows don't get double side padding and styled rows don't get inner wrapper padding. */
+/* 2b. Desktop: Keep unstyled rows and unstyled Edit-mode root blocks flush with 0 horizontal padding
+   so Title, Text, Image, Video, Teaser, and unstyled Rows align cleanly with #page-document edges.
+   Mobile (<= 768px): Apply uniform 1.5rem side gutter on unstyled rows and unstyled standalone blocks. */
 #page-document
   .block.row:not(.row-edit-container):not(.has--block-width--full):not(
     .has--background
@@ -3005,16 +3442,6 @@ html.dark .block.row.stat-cards-primary-box .row-column p {
 .row-edit-container:not(.has--block-width--full):not(.has--background):not(
     .has--background-image
   ):not([class*='has--style_name--']):not([class*='-box']),
-#page-document
-  > *:not(.row):not(ul):not(ol):not(.has--block-width--full):not(.full-width):not(
-    .full
-  ):not(
-    .has--background
-  ):not(.has--background-image):not([class*='has--style_name--']):not(
-    [class*='-box']
-  ):not(.video-hero):not(.header-title):not(.cinematicSlider):not(
-    .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll),
 .blocks-form
   fieldset
   > div
@@ -3025,9 +3452,11 @@ html.dark .block.row.stat-cards-primary-box .row-column p {
   ):not(.has--block-width--full):not(.full):not(.has--background):not(
     .has--background-image
   ):not([class*='has--style_name--']):not([class*='-box']):not(.row-column *)
-  .block:not(.inner):not(.full) {
-  padding-left: 1.5rem !important;
-  padding-right: 1.5rem !important;
+  > div
+  > .ui.drag.block.inner
+  > .block:not(.inner):not(.full) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
   box-sizing: border-box !important;
 }
 
@@ -3036,19 +3465,69 @@ html.dark .block.row.stat-cards-primary-box .row-column p {
   padding-right: 0 !important;
 }
 
-/* Preserve list marker indentation inside the 1.5rem horizontal gutter for root-level unstyled lists
-   (1.5rem block gutter + 2.5rem / 40px standard list indent to match Edit Mode) */
-#page-document
-  > ul:not(.has--block-width--full):not(.full-width):not(.has--background):not(
-    .has--background-image
-  ):not([class*='has--style_name--']):not([class*='-box']),
-#page-document
-  > ol:not(.has--block-width--full):not(.full-width):not(.has--background):not(
-    .has--background-image
-  ):not([class*='has--style_name--']):not([class*='-box']) {
-  padding-left: 4rem !important;
-  padding-right: 1.5rem !important;
-  box-sizing: border-box !important;
+@media only screen and (max-width: 768px) {
+  #page-document
+    .block.row:not(.row-edit-container):not(.has--block-width--full):not(
+      .has--background
+    ):not(.has--background-image):not([class*='has--style_name--']):not(
+      [class*='-box']
+    ),
+  .view-wrapper
+    .block.row:not(.row-edit-container):not(.has--block-width--full):not(
+      .has--background
+    ):not(.has--background-image):not([class*='has--style_name--']):not(
+      [class*='-box']
+    ),
+  #view
+    .block.row:not(.row-edit-container):not(.has--block-width--full):not(
+      .has--background
+    ):not(.has--background-image):not([class*='has--style_name--']):not(
+      [class*='-box']
+    ),
+  .row-edit-container:not(.has--block-width--full):not(.has--background):not(
+      .has--background-image
+    ):not([class*='has--style_name--']):not([class*='-box']),
+  #page-document
+    > *:not(.row):not(ul):not(ol):not(.has--block-width--full):not(.full-width):not(
+      .full
+    ):not(.has--background):not(.has--background-image):not(
+      [class*='has--style_name--']
+    ):not([class*='-box']):not(.video-hero):not(.header-title):not(
+      .cinematicSlider
+    ):not(.cinematicHorizontalScroll):not(.cinematic-slider-wrapper):not(
+      .cinematic-horizontal-scroll
+    ),
+  .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.block-editor-row):not(
+      .block-editor-headerTitle
+    ):not(.block-editor-videohero):not(.block-editor-cinematicSlider):not(
+      .block-editor-cinematicHorizontalScroll
+    ):not(.has--block-width--full):not(.full):not(.has--background):not(
+      .has--background-image
+    ):not([class*='has--style_name--']):not([class*='-box']):not(.row-column *)
+    > div
+    > .ui.drag.block.inner
+    > .block:not(.inner):not(.full) {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Preserve list marker indentation inside the 1.5rem mobile gutter for root-level unstyled lists */
+  #page-document
+    > ul:not(.has--block-width--full):not(.full-width):not(.has--background):not(
+      .has--background-image
+    ):not([class*='has--style_name--']):not([class*='-box']),
+  #page-document
+    > ol:not(.has--block-width--full):not(.full-width):not(.has--background):not(
+      .has--background-image
+    ):not([class*='has--style_name--']):not([class*='-box']) {
+    padding-left: 4rem !important;
+    padding-right: 1.5rem !important;
+    box-sizing: border-box !important;
+  }
 }
 
 /* 3. Reset headings and paragraphs margin inside styled boxes for identical height */

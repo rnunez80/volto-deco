@@ -2,6 +2,33 @@
 
 All notable changes to `volto-deco` will be documented in this file.
 
+## 1.3.0 (2026-11-29)
+
+### Volto 19 Modernization & Vanilla Volto Compatibility (`Sidebar.tsx`, `EditBlockWrapper.tsx`, `package.json`)
+- **Volto 18/19 Customization Paths & Modern React Hooks:**
+  - Migrated customizations from legacy `src/customizations/components/` `.jsx` files to Volto 18/19 `src/customizations/volto/` `.tsx` paths.
+  - Updated `Sidebar.tsx` to use `useCookies(['sidebar_expanded'])` and native accessible tab markup (`<button>`, `role="tablist"`, `role="tab"`, `role="tabpanel"`), removing `semantic-ui-react`, `prop-types`, `redux` `compose`, and legacy `withCookies`.
+  - Updated `EditBlockWrapper.tsx` to use `useIntl()`, removing `lodash` and barrel imports, and guarding `config.experimental?.addBlockButton?.enabled`.
+- **Standalone Dependencies & Runtime Safety:**
+  - Declared explicit runtime `peerDependencies` (`@plone/volto`, `react`, `react-dom`, `react-cookie`, `react-intl`, `react-redux`) in `package.json`, and removed `uuid`, `@babel/cli`, and `@babel/core`.
+  - Added zero-dependency `src/helpers/generateId.ts` (`crypto.randomUUID()` with `crypto.getRandomValues()` / `Math.random()` fallbacks), removed dead `RowTabManager.tsx`, replaced Semantic UI classes and barrel imports across row components and widgets (`RowEdit.tsx`, `RowData.tsx`, `StandaloneRowSettings.tsx`, `RowLayoutPresetWidget.tsx`, `RowStylePresetWidget.tsx`, `RowVerticalAlignWidget.tsx`, `getImageUrl.ts`), and added runtime guards in `blockWidth.ts`, `rowMigrationMiddleware.ts`, `RowView.tsx`, and `RowStylePresetWidget.tsx`.
+
+### Standalone Style Presets & Edit-Mode Add Button (`deco.css`, `blockWidth.ts`)
+- **Complete Standalone Style Preset CSS:**
+  - Added CSS custom properties (`:root`) and standalone style preset rules (`primaryBox`, `grayBox`, `secondaryBox`, `tertiaryBox`, `blueBox`, `purpleBox`, `redBlueBox`, plus `statCards` / `statCardsPrimary`) and fixed malformed `var(#cd291e, ...)` declarations.
+  - Added `'title'` to `defaultTargetBlocks` in `blockWidth.ts` and wrapped vanilla `slate`, `title`, and `description` views in `.block.<type>.styled.styled-<type>` when custom width, style preset, or background image is active.
+- **Centered Add Block (`+`) Button:**
+  - Centered `.block-add-button.new-add-block` on the middle of the bottom selection border line (`bottom: 0; left: 50%; transform: translate(-50%, 50%);`).
+
+### Desktop Horizontal Alignment, Nested Block Borders & Block Layout Fixes (`deco.css`, `blockWidth.ts`)
+- **Desktop Flush Alignment & Mobile Side Gutter (`deco.css`):**
+  - Removed unwanted desktop `1.5rem` side padding from unstyled rows and unstyled standalone blocks (`#page-document > *`, root lists, and Edit-mode root blocks) so Title, Text, Image, Video, Teaser, and unstyled Rows align flush with `#page-document` on desktop.
+  - Scoped the `1.5rem` horizontal gutter (and `4rem` left indent for root `ul`/`ol`) to `@media only screen and (max-width: 768px)`, using a direct-child selector in Edit mode so nested `.block` elements never double-pad.
+- **Nested Block Padding & Duplicate Selection Border Reset (`deco.css`):**
+  - Reset nested `.block` padding/margins and suppressed duplicate `::before` selection borders on leaf Edit blocks (`image`, `video`, `teaser`, `slateTable`, `table`) and direct `.ui.drag.block.inner > .block > .block` wrappers without affecting `.row-column` children.
+- **Post-`1.2.17` Block & Container Fixes:**
+  - Improved image block left/right sizing and full `100vw` alignment in View/Edit, list alignment and calendar stacking, description block container width support and layout-width toolbar offset, and table block borders / Slate list spacing.
+
 ## 1.2.17 (2026-11-23)
 
 ### Date Picker Overlay, Root List Gutter & Edit-Mode Title/Description Spacing (`deco.css`)

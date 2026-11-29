@@ -1,4 +1,4 @@
-import { flattenToAppURL, isInternalURL } from '@plone/volto/helpers';
+import { flattenToAppURL, isInternalURL } from '@plone/volto/helpers/Url/Url';
 
 /**
  * Resolve a Volto image field value to a display URL.

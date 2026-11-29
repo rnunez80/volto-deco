@@ -2,9 +2,9 @@ import React from 'react';
 import { RowSchema, LAYOUT_PRESETS } from './schema';
 import { deriveGridTemplate } from './normalize';
 import { STYLE_PRESETS } from '../../Widgets/RowStylePresetWidget';
-import { BlockDataForm } from '@plone/volto/components';
+import BlockDataForm from '@plone/volto/components/manage/Form/BlockDataForm';
 import { useIntl } from 'react-intl';
-import { v4 as uuid } from 'uuid';
+import { generateId } from '../../../helpers/generateId';
 
 interface RowDataProps {
   data: any;
@@ -50,7 +50,7 @@ const RowData: React.FC<RowDataProps> = (props) => {
 
       // Ensure we have at least targetCount columns
       while (currentItems.length < targetCount) {
-        const newColId = uuid();
+        const newColId = generateId();
         currentItems.push(newColId);
         currentBlocks[newColId] = {
           '@type': 'rowColumn',

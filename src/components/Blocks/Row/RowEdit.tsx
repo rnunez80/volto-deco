@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import cx from 'classnames';
-import { SidebarPortal } from '@plone/volto/components';
+import SidebarPortal from '@plone/volto/components/manage/Sidebar/SidebarPortal';
 import { BlocksForm } from '@plone/volto/components/manage/Form';
 import { useDispatch } from 'react-redux';
 import { setSidebarTab } from '@plone/volto/actions/sidebar/sidebar';
 import RowData from './RowData';
 import { normalizeRowData, deriveGridTemplate } from './normalize';
-import { v4 as uuid } from 'uuid';
+import { generateId } from '../../../helpers/generateId';
 import config from '@plone/volto/registry';
 import BlockChooser from '@plone/volto/components/manage/BlockChooser/BlockChooser';
 import Icon from '@plone/volto/components/theme/Icon/Icon';
@@ -280,7 +280,7 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
       blocks: {},
       blocks_layout: { items: [] },
     };
-    const newBlockId = uuid();
+    const newBlockId = generateId();
     const blockConfig = config.blocks?.blocksConfig?.[blockType] || {};
     handleColBlockChange(colId, {
       blocks: {
@@ -299,7 +299,7 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
   };
 
   const handleAddColumn = () => {
-    const newColId = uuid();
+    const newColId = generateId();
     updateColumns([...columnIds, newColId], {
       ...data.blocks,
       [newColId]: {
@@ -497,7 +497,6 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
     const rect = el.getBoundingClientRect();
     const draggingId = dragId !== undefined ? dragId : getDraggingId();
     const rawItems: string[] = data.blocks[colId]?.blocks_layout?.items || [];
-    const isIntraCol = !!(draggingId && rawItems.includes(draggingId));
 
     // When hovering at outer edges (left/right), allow creating a new column.
     const edgeThreshold = Math.max(36, Math.min(80, rect.width * 0.25));
@@ -579,14 +578,16 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
       return;
     }
     const target = e.target as HTMLElement;
-    if (target && typeof target.closest === 'function' && target.closest('.row-column')) {
+    if (
+      target &&
+      typeof target.closest === 'function' &&
+      target.closest('.row-column')
+    ) {
       return;
     }
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const isLeft = e.clientX - rect.left < rect.width / 2;
-    const targetColId = isLeft
-      ? columnIds[0]
-      : columnIds[columnIds.length - 1];
+    const targetColId = isLeft ? columnIds[0] : columnIds[columnIds.length - 1];
     const mode = isLeft ? 'before' : 'after';
     native.__voltoDropHandled = true;
     e.preventDefault();
@@ -604,7 +605,11 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
     const native = e.nativeEvent as any;
     if (native.__voltoDropHandled || columnIds.length === 0) return;
     const target = e.target as HTMLElement;
-    if (target && typeof target.closest === 'function' && target.closest('.row-column')) {
+    if (
+      target &&
+      typeof target.closest === 'function' &&
+      target.closest('.row-column')
+    ) {
       return;
     }
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -739,7 +744,7 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
     if (sourceColId && (hint.mode === 'before' || hint.mode === 'after')) {
       const sourceCol = data.blocks[sourceColId];
       const draggedBlockData = sourceCol?.blocks?.[draggingId];
-      const newColId = uuid();
+      const newColId = generateId();
       const newCol = {
         '@type': 'rowColumn',
         id: newColId,
@@ -1180,7 +1185,7 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
             </p>
             <button
               type="button"
-              className="ui primary button"
+              className="deco-btn-primary"
               onClick={() => dispatch(setSidebarTab(2))}
             >
               Open Row Settings

@@ -30,9 +30,9 @@ const RowView: React.FC<RowViewProps> = (props) => {
 
   const metadata = props.metadata || props.properties;
   const blocksConfig =
-    config.blocks.blocksConfig[data['@type']]?.blocksConfig ||
+    config.blocks?.blocksConfig?.[data['@type']]?.blocksConfig ||
     props.blocksConfig ||
-    config.blocks.blocksConfig;
+    config.blocks?.blocksConfig;
 
   const location = { pathname: path };
   const columnIds = data.blocks_layout?.items || [];
