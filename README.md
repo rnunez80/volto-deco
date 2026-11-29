@@ -9,6 +9,16 @@
 
 ---
 
+## Demo
+
+https://github.com/rnunez80/volto-deco/raw/main/volto-deco1920.mp4
+
+<video src="./volto-deco1920.mp4" controls="controls" muted="muted" width="100%">
+  Your browser does not support the video tag. <a href="./volto-deco1920.mp4">Watch volto-deco1920.mp4</a>
+</video>
+
+---
+
 ## Overview
 
 **Volto Deco** (`volto-deco`) brings true fluid 2D canvas layout editing to Plone Volto. It replaces rigid and legacy column systems (`@eeacms/volto-columns-block`, legacy `gridBlock`) with an intuitive, unified **Row** block (`@type: 'row'`).
