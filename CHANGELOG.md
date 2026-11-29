@@ -14,11 +14,11 @@ All notable changes to `volto-deco` will be documented in this file.
   - Added zero-dependency `src/helpers/generateId.ts` (`crypto.randomUUID()` with `crypto.getRandomValues()` / `Math.random()` fallbacks), removed dead `RowTabManager.tsx`, replaced Semantic UI classes and barrel imports across row components and widgets (`RowEdit.tsx`, `RowData.tsx`, `StandaloneRowSettings.tsx`, `RowLayoutPresetWidget.tsx`, `RowStylePresetWidget.tsx`, `RowVerticalAlignWidget.tsx`, `getImageUrl.ts`), and added runtime guards in `blockWidth.ts`, `rowMigrationMiddleware.ts`, `RowView.tsx`, and `RowStylePresetWidget.tsx`.
 
 ### Standalone Style Presets & Edit-Mode Add Button (`deco.css`, `blockWidth.ts`)
-- **Complete Standalone Style Preset CSS:**
-  - Added CSS custom properties (`:root`) and standalone style preset rules (`primaryBox`, `grayBox`, `secondaryBox`, `tertiaryBox`, `blueBox`, `purpleBox`, `redBlueBox`, plus `statCards` / `statCardsPrimary`) and fixed malformed `var(#cd291e, ...)` declarations.
+- **Complete, Theme-Overridable Style Preset CSS:**
+  - Added standalone default style preset rules (`primaryBox`, `grayBox`, `secondaryBox`, `tertiaryBox`, `blueBox`, `purpleBox`, `redBlueBox`, plus `statCards` / `statCardsPrimary`) using zero-specificity `:where(...)` selectors, inline `var(...)` fallback chains (no `:root` overrides), and no `!important` on preset colors, backgrounds, typography, border radius, or box padding so themes can override any preset cleanly regardless of CSS load order; also fixed malformed `var(#cd291e, ...)` declarations.
   - Added `'title'` to `defaultTargetBlocks` in `blockWidth.ts` and wrapped vanilla `slate`, `title`, and `description` views in `.block.<type>.styled.styled-<type>` when custom width, style preset, or background image is active.
 - **Centered Add Block (`+`) Button:**
-  - Centered `.block-add-button.new-add-block` on the middle of the bottom selection border line (`bottom: 0; left: 50%; transform: translate(-50%, 50%);`).
+  - Scoped `.block-add-button.new-add-block` positioning to `button` elements and reset inner `<svg>` / `.icon` positioning (`bottom: 0; left: 50%; transform: translate(-50%, 50%);`), eliminating the duplicate offset white circle and centering the button cleanly on the bottom selection border line.
 
 ### Desktop Horizontal Alignment, Nested Block Borders & Block Layout Fixes (`deco.css`, `blockWidth.ts`)
 - **Desktop Flush Alignment & Mobile Side Gutter (`deco.css`):**
