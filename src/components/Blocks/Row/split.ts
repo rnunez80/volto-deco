@@ -1,5 +1,5 @@
-import { v4 as uuid } from 'uuid';
-import { RowBlockData, deriveGridTemplate } from './normalize';
+import { generateId } from '../../../helpers/generateId';
+import { type RowBlockData, deriveGridTemplate } from './normalize';
 
 function cloneDeep<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') {
@@ -48,7 +48,7 @@ const cleanInnerBlockData = (blockData: any) => {
 };
 
 const makeColumn = (blockId: string, blockData: any) => {
-  const id = uuid();
+  const id = generateId();
   return {
     id,
     col: {
@@ -289,9 +289,10 @@ export function splitBlocksIntoRow(
   // Case A: target is already a row -> add a column at the edge
   if (isRowType(targetBlock)) {
     const colContainers =
-      targetBlock.blocks || targetBlock.data?.blocks || targetBlock.columnsBlocks;
-    const rowLayout =
-      targetBlock.blocks_layout ||
+      targetBlock.blocks ||
+      targetBlock.data?.blocks ||
+      targetBlock.columnsBlocks;
+    const rowLayout = targetBlock.blocks_layout ||
       targetBlock.data?.blocks_layout || { items: [] };
 
     const { id: newColId, col } = makeColumn(sourceBlockId, sourceBlock);
@@ -403,7 +404,7 @@ export function splitBlocksIntoRow(
       ? makeColumn(targetBlockId, targetBlock)
       : makeColumn(sourceBlockId, sourceBlock);
 
-  const newRowId = uuid();
+  const newRowId = generateId();
   const newRow: RowBlockData = {
     '@type': 'row',
     blockWidth: targetBlock.blockWidth || 'default',

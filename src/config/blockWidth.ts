@@ -1,4 +1,5 @@
 import React from 'react';
+import cx from 'classnames';
 import type { ConfigType } from '@plone/registry';
 
 export const blockWidthSchemaEnhancer = ({ schema, intl }: any) => {
@@ -39,6 +40,7 @@ export const blockWidthSchemaEnhancer = ({ schema, intl }: any) => {
 export default function installBlockWidth(config: ConfigType) {
   const defaultTargetBlocks = [
     'row',
+    'title',
     'slate',
     'description',
     'image',
@@ -60,10 +62,14 @@ export default function installBlockWidth(config: ConfigType) {
     'textscramble',
   ];
 
+  if (!config.settings) {
+    (config as any).settings = {};
+  }
+
   // Remove 'slate' from integratesBlockStyles so that StyleWrapperView wraps Slate blocks
   // uniformly with other blocks (like title) with <div className="styled-slate ...">,
   // enabling style presets and width adaptation in view mode.
-  if (config.settings.integratesBlockStyles) {
+  if (Array.isArray(config.settings.integratesBlockStyles)) {
     config.settings.integratesBlockStyles =
       config.settings.integratesBlockStyles.filter(
         (type: string) => type !== 'slate',
@@ -98,12 +104,49 @@ export default function installBlockWidth(config: ConfigType) {
 
         const prevView = blockConfig.view;
         if (prevView && !(prevView as any)._blockWidthWrapped) {
+          const needsStyledDivWrapper = [
+            'slate',
+            'title',
+            'description',
+          ].includes(blockName);
           const BlockWidthViewWrapper = (props: any) => {
             const blockWidth = props.data?.blockWidth;
-            const isCustomWidth = blockWidth && blockWidth !== 'default';
+            const styleName =
+              props.data?.style_name || props.data?.styles?.style_name;
+            const isCustomWidth = Boolean(
+              blockWidth && blockWidth !== 'default',
+            );
+            const hasStylePreset = Boolean(
+              (styleName && styleName !== 'none') ||
+                props.data?.backgroundImage,
+            );
+            if (
+              needsStyledDivWrapper &&
+              (isCustomWidth || hasStylePreset) &&
+              props.className
+            ) {
+              return React.createElement(
+                'div',
+                {
+                  className: cx(
+                    'block',
+                    blockName,
+                    'styled',
+                    `styled-${blockName}`,
+                    props.className,
+                  ),
+                  style: props.style,
+                },
+                React.createElement(prevView, {
+                  ...props,
+                  className: undefined,
+                  style: undefined,
+                }),
+              );
+            }
             return React.createElement(prevView, {
               ...props,
-              ...(isCustomWidth ? { styled: true } : {}),
+              ...(isCustomWidth || hasStylePreset ? { styled: true } : {}),
             });
           };
           (BlockWidthViewWrapper as any)._blockWidthWrapped = true;

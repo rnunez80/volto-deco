@@ -1,5 +1,5 @@
 import React from 'react';
-import { FormFieldWrapper } from '@plone/volto/components';
+import FormFieldWrapper from '@plone/volto/components/manage/Widgets/FormFieldWrapper';
 import config from '@plone/volto/registry';
 
 export interface StylePresetOption {
@@ -119,7 +119,7 @@ const RowStylePresetWidget: React.FC<RowStylePresetWidgetProps> = (props) => {
   const configuredPresets =
     config?.settings?.row_style_presets || config?.settings?.style_presets;
 
-  const presets: StylePresetOption[] = configuredPresets
+  const presets: StylePresetOption[] = Array.isArray(configuredPresets)
     ? configuredPresets.map((p: any) => {
         const match = STYLE_PRESETS.find((sp) => sp.id === p.id);
         return {

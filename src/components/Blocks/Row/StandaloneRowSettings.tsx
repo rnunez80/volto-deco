@@ -1,6 +1,6 @@
 import React from 'react';
 import { useIntl, defineMessages } from 'react-intl';
-import { v4 as uuid } from 'uuid';
+import { generateId } from '../../../helpers/generateId';
 import ContainerWidthWidget from '../../Widgets/ContainerWidthWidget';
 import RowStylePresetWidget, {
   STYLE_PRESETS,
@@ -106,10 +106,10 @@ const StandaloneRowSettings: React.FC<StandaloneRowSettingsProps> = ({
     const targetIndex = items.indexOf(block);
     delete blocks[block];
 
-    const newRowId = uuid();
-    const col1Id = uuid();
-    const col2Id = uuid();
-    const emptySlateId = uuid();
+    const newRowId = generateId();
+    const col1Id = generateId();
+    const col2Id = generateId();
+    const emptySlateId = generateId();
 
     const emptySlateBlock = {
       '@type': 'slate',
@@ -182,10 +182,7 @@ const StandaloneRowSettings: React.FC<StandaloneRowSettingsProps> = ({
   };
 
   return (
-    <div
-      className="ui form standalone-row-settings"
-      style={{ padding: '1rem' }}
-    >
+    <div className="standalone-row-settings" style={{ padding: '1rem' }}>
       <header className="header" style={{ marginBottom: '1.25rem' }}>
         <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 600 }}>
           {intl.formatMessage(messages.rowSettings)}
@@ -272,7 +269,7 @@ const StandaloneRowSettings: React.FC<StandaloneRowSettingsProps> = ({
           </p>
           <button
             type="button"
-            className="ui basic button"
+            className="deco-split-button"
             onClick={handleSplitIntoTwoColumns}
             style={{
               width: '100%',
