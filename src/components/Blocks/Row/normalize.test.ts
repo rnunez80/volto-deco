@@ -185,6 +185,52 @@ describe('Multi-Column Row Normalization Engine', () => {
         'block-legacy-grid',
       ]);
     });
+
+    it('recursively normalizes legacy containers and rows nested inside group blocks (.data.blocks and .blocks)', () => {
+      const pageBlocks = {
+        'eea-group': {
+          '@type': 'group',
+          data: {
+            blocks_layout: { items: ['nested-grid'] },
+            blocks: {
+              'nested-grid': {
+                '@type': 'gridBlock',
+                blocks_layout: { items: ['card-1'] },
+                blocks: { 'card-1': { '@type': 'teaser', title: 'Card 1' } },
+              },
+            },
+          },
+        },
+        'plone-group': {
+          '@type': 'group',
+          blocks_layout: { items: ['nested-row'] },
+          blocks: {
+            'nested-row': {
+              '@type': 'row',
+              blocks_layout: { items: ['col-1'] },
+              blocks: {
+                'col-1': {
+                  blocks_layout: { items: ['s1'] },
+                  blocks: { s1: { '@type': 'slate', value: ['Inside'] } },
+                },
+              },
+            },
+          },
+        },
+      };
+
+      const result = normalizeContentBlocks(pageBlocks, {
+        items: ['eea-group', 'plone-group'],
+      });
+
+      const eeaNested = result.blocks['eea-group'].data.blocks['nested-grid'];
+      expect(eeaNested['@type']).toBe('row');
+      expect(eeaNested.blocks_layout.items).toEqual(['col-card-1']);
+
+      const ploneNested = result.blocks['plone-group'].blocks['nested-row'];
+      expect(ploneNested['@type']).toBe('row');
+      expect(ploneNested.blocks['col-1']['@type']).toBe('rowColumn');
+    });
   });
 
   describe('deriveGridTemplate', () => {

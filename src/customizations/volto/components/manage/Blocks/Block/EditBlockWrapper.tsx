@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { setSidebarTab } from '@plone/volto/actions/sidebar/sidebar';
 import Icon from '@plone/volto/components/theme/Icon/Icon';
@@ -21,7 +21,17 @@ import trashSVG from '@plone/volto/icons/delete.svg';
 import {
   splitBlocksIntoRow,
   moveBlockToRoot,
+  moveBlockToContainer,
+  isLinearContainerBlock,
+  isEmptyPlaceholderBlock,
+  findBlockById,
+  containsBlockId,
 } from '../../../../../../components/Blocks/Row/split';
+import {
+  DecoFormContext,
+  useDecoFormContext,
+  type DecoFormContextValue,
+} from '../../../../../../components/Blocks/Row/DecoFormContext';
 import StandaloneRowSettings from '../../../../../../components/Blocks/Row/StandaloneRowSettings';
 
 const messages = defineMessages({
@@ -45,7 +55,7 @@ interface EditBlockWrapperProps {
   children?: React.ReactNode;
 }
 
-type DropPosition = 'top' | 'bottom' | 'left' | 'right' | null;
+type DropPosition = 'top' | 'bottom' | 'left' | 'right' | 'inside' | null;
 
 const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
   const intl = useIntl();
@@ -81,6 +91,7 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
   };
 
   const [dropPosition, setDropPosition] = useState<DropPosition>(null);
+  const parentContext = useDecoFormContext();
 
   const data = applyBlockDefaults({ data: originalData, ...blockProps, intl });
   const isSelectedOrMulti = selected || multiSelected;
@@ -104,17 +115,92 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
     style: { ...style, ...draginfo.draggableProps?.style },
   };
 
-  // Mosaic 2D Canvas Drag-and-Drop (root level only):
-  //   left/right edge -> split into columns, otherwise -> insert above/below.
-  // Blocks living inside a row column are handled by the column itself
-  // (RowEdit), so only one drop line is ever visible.
-  const isNested =
+  const isRootLevel = parentContext === null;
+  const isInsideRowColumn =
     !!blockProps.isContainer ||
-    blockProps.isMainForm === false ||
     blockProps.properties?.['@type'] === 'rowColumn' ||
     properties?.['@type'] === 'rowColumn' ||
-    String(blockProps.id || blockProps.block || '').startsWith('col-') ||
-    String(properties?.id || '').startsWith('col-');
+    String(properties?.id || '').startsWith('col-') ||
+    parentContext?.parentContainerType === 'row';
+  const isInsideLinearContainer = !isRootLevel && !isInsideRowColumn;
+  const isNested = !isRootLevel || isInsideRowColumn;
+  const isLinearContainer = isLinearContainerBlock(data);
+
+  // Ref-backed atomic root form bridge so nested containers (Groups, Rows-inside-Groups)
+  // can read the full page tree and emit a single atomic root onChangeFormData.
+  const rootControllerRef = useRef({
+    properties,
+    onChangeFormData,
+    onSelectBlock,
+  });
+  rootControllerRef.current = {
+    properties,
+    onChangeFormData,
+    onSelectBlock,
+  };
+
+  const selfSelectRef = useRef(onSelectBlock);
+  selfSelectRef.current = onSelectBlock;
+  const parentContextRef = useRef(parentContext);
+  parentContextRef.current = parentContext;
+
+  const getRootFormData = () =>
+    parentContextRef.current
+      ? parentContextRef.current.getRootFormData()
+      : rootControllerRef.current.properties;
+
+  const emitRootFormData = (nextFormData: any) => {
+    if (parentContextRef.current) {
+      parentContextRef.current.onChangeRootFormData(nextFormData);
+    } else {
+      rootControllerRef.current.onChangeFormData?.(nextFormData);
+    }
+  };
+
+  const childContext: DecoFormContextValue = useMemo(
+    () => ({
+      getRootFormData: () =>
+        parentContextRef.current
+          ? parentContextRef.current.getRootFormData()
+          : rootControllerRef.current.properties,
+      onChangeRootFormData: (nextFormData: any) => {
+        if (parentContextRef.current) {
+          parentContextRef.current.onChangeRootFormData(nextFormData);
+        } else {
+          rootControllerRef.current.onChangeFormData?.(nextFormData);
+        }
+      },
+      onSelectRootBlock: (
+        id: string | null,
+        isMultipleSelection?: boolean,
+        event?: any,
+      ) => {
+        if (parentContextRef.current) {
+          parentContextRef.current.onSelectRootBlock(
+            id,
+            isMultipleSelection,
+            event,
+          );
+        } else {
+          rootControllerRef.current.onSelectBlock?.(
+            id,
+            isMultipleSelection,
+            event,
+          );
+        }
+      },
+      parentContainerId: block,
+      parentContainerType: type,
+      ancestorIds: [...(parentContext?.ancestorIds || []), block],
+      isInsideRowColumn: type === 'row',
+      selectAncestorChain: () => {
+        parentContextRef.current?.selectAncestorChain();
+        selfSelectRef.current?.(block, false);
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [block, type, parentContext?.ancestorIds.join(',')],
+  );
 
   const dispatch = useDispatch();
   const prevSelectedRef = useRef(selected);
@@ -160,8 +246,10 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
 
   const ROW_BETWEEN_DROP_ZONE = 14;
 
-  const isAtRowVerticalEdge = (e: React.DragEvent<HTMLDivElement>) => {
-    if (type !== 'row' || isNested) return false;
+  const isAtContainerVerticalEdge = (e: React.DragEvent<HTMLDivElement>) => {
+    if ((type !== 'row' && !isLinearContainer) || isInsideRowColumn) {
+      return false;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.height < ROW_BETWEEN_DROP_ZONE * 3) return false;
     return (
@@ -175,7 +263,16 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
   ): Exclude<DropPosition, null> => {
     const rect = e.currentTarget.getBoundingClientRect();
     const relY = (e.clientY - rect.top) / rect.height;
-    if (isNested || type === 'row') {
+    if (isInsideRowColumn) {
+      return relY < 0.5 ? 'top' : 'bottom';
+    }
+    if (isLinearContainer) {
+      if (isAtContainerVerticalEdge(e)) {
+        return relY < 0.5 ? 'top' : 'bottom';
+      }
+      return 'inside';
+    }
+    if (type === 'row') {
       return relY < 0.5 ? 'top' : 'bottom';
     }
     const relX = (e.clientX - rect.left) / rect.width;
@@ -184,18 +281,39 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
     return relY < 0.5 ? 'top' : 'bottom';
   };
 
-  // When the pointer is over a row (except its top/bottom 14px row-to-row drop zone),
-  // let the row/column (RowEdit) handle the drop so blocks can be inserted
-  // inside columns or as new outer columns without double drop indicators.
-  const isOverOwnRowColumn = (e: React.DragEvent<HTMLDivElement>) => {
-    if (isNested) return false;
+  // When the pointer is over a row (except its top/bottom 14px drop zone)
+  // or over a descendant block inside a Group container, let the inner
+  // RowEdit or inner EditBlockWrapper claim the drop without duplicate indicators.
+  const isOverInnerDropZone = (e: React.DragEvent<HTMLDivElement>) => {
+    if (isInsideRowColumn) return false;
     if (type === 'row') {
-      return !isAtRowVerticalEdge(e);
+      return !isAtContainerVerticalEdge(e);
     }
     const target = e.target as HTMLElement | null;
     if (!target || typeof target.closest !== 'function') return false;
+    if (isLinearContainer) {
+      if (isAtContainerVerticalEdge(e)) return false;
+      const innerBlock = target.closest('[data-block-id]');
+      if (
+        innerBlock &&
+        innerBlock !== e.currentTarget &&
+        e.currentTarget.contains(innerBlock)
+      ) {
+        return true;
+      }
+      const innerCol = target.closest('.row-column');
+      return !!innerCol && e.currentTarget.contains(innerCol);
+    }
     const col = target.closest('.row-column');
     return !!col && e.currentTarget.contains(col);
+  };
+
+  const isDragCycle = (draggingId: string): boolean => {
+    if (!draggingId || draggingId === block) return true;
+    if (parentContext?.ancestorIds.includes(draggingId)) return true;
+    const rootData = getRootFormData();
+    const draggedNode = findBlockById(rootData, draggingId);
+    return !!(draggedNode && containsBlockId(draggedNode, block));
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -203,11 +321,11 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
       typeof window !== 'undefined'
         ? (window as any).__volto_dragging_block_id
         : null;
-    if (!draggingId || draggingId === block) {
+    if (!draggingId || isDragCycle(draggingId)) {
       if (dropPosition !== null) setDropPosition(null);
       return;
     }
-    if (isOverOwnRowColumn(e)) {
+    if (isOverInnerDropZone(e)) {
       if (dropPosition !== null) setDropPosition(null);
       return;
     }
@@ -217,8 +335,8 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
       return;
     }
 
-    if (isNested) {
-      // Reordering above or below within the same column
+    if (isInsideRowColumn) {
+      // Reordering above or below within the same Deco column
       const currentItems: string[] = properties?.blocks_layout?.items || [];
       if (currentItems.includes(draggingId) && currentItems.includes(block)) {
         (e.nativeEvent as any).__voltoDropHandled = true;
@@ -245,7 +363,7 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     if ((e.nativeEvent as any).__voltoDropHandled) return;
-    if (!dropPosition && isOverOwnRowColumn(e)) {
+    if (!dropPosition && isOverInnerDropZone(e)) {
       return;
     }
     const draggingId =
@@ -256,8 +374,8 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
         : null);
     const pos = dropPosition || computeDropPosition(e);
 
-    if (draggingId && draggingId !== block && properties && onChangeFormData) {
-      if (isNested) {
+    if (draggingId && !isDragCycle(draggingId) && properties && onChangeFormData) {
+      if (isInsideRowColumn) {
         const currentItems: string[] = properties.blocks_layout?.items || [];
         if (currentItems.includes(draggingId) && currentItems.includes(block)) {
           (e.nativeEvent as any).__voltoDropHandled = true;
@@ -296,20 +414,56 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (pos === 'left' || pos === 'right') {
-        const result = splitBlocksIntoRow(properties, block, draggingId, pos);
-        onChangeFormData(result);
+      const rootFormData = getRootFormData();
+
+      if (pos === 'inside' && isLinearContainer) {
+        const result = moveBlockToContainer(
+          rootFormData,
+          draggingId,
+          block,
+          null,
+          'inside',
+        );
+        emitRootFormData(result);
+        onSelectBlock?.(block);
+      } else if (pos === 'left' || pos === 'right') {
+        const result = splitBlocksIntoRow(rootFormData, block, draggingId, pos);
+        emitRootFormData(result);
+        parentContext?.selectAncestorChain();
         if (onSelectBlock && result.newRowId) {
           onSelectBlock(result.newRowId);
         }
+      } else if (isInsideLinearContainer && parentContext) {
+        const edgePos = (pos === 'top' ? 'top' : 'bottom') as 'top' | 'bottom';
+        const currentItems: string[] = properties.blocks_layout?.items || [];
+        const isOnlyEmptyPlaceholder =
+          currentItems.length === 1 &&
+          currentItems[0] === block &&
+          isEmptyPlaceholderBlock(data);
+        const result = isOnlyEmptyPlaceholder
+          ? moveBlockToContainer(
+              rootFormData,
+              draggingId,
+              parentContext.parentContainerId,
+              null,
+              'inside',
+            )
+          : moveBlockToContainer(
+              rootFormData,
+              draggingId,
+              parentContext.parentContainerId,
+              block,
+              edgePos,
+            );
+        emitRootFormData(result);
+        parentContext.selectAncestorChain();
+        if (onSelectBlock) {
+          onSelectBlock(draggingId);
+        }
       } else {
-        const result = moveBlockToRoot(
-          properties,
-          draggingId,
-          block,
-          pos as 'top' | 'bottom',
-        );
-        onChangeFormData(result);
+        const edgePos = (pos === 'top' ? 'top' : 'bottom') as 'top' | 'bottom';
+        const result = moveBlockToRoot(rootFormData, draggingId, block, edgePos);
+        emitRootFormData(result);
         if (onSelectBlock) {
           onSelectBlock(draggingId);
         }
@@ -329,7 +483,7 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
   // handle the click / Cmd+click so only that inner block is selected.
   // When clicking on the row itself (outside any inner block), select the row.
   const isInsideInnerBlock = (e: React.SyntheticEvent<HTMLDivElement>) => {
-    if (type !== 'row' || isNested) return false;
+    if (type !== 'row' || isInsideRowColumn) return false;
     const target = e.target as HTMLElement | null;
     if (!target || typeof target.closest !== 'function') return false;
     const innerBlock = target.closest('.row-column [data-block-id]');
@@ -380,7 +534,7 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
             data['@type'] === 'headerTitle'
               ? 'full'
               : data.blockWidth || 'default'
-          }`]: !isNested,
+          }`]: !isInsideRowColumn,
           'is-selected': selected,
           'is-multi-selected': multiSelected,
           selected: isSelectedOrMulti,
@@ -399,8 +553,11 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
       onDragLeave={handleDragLeave}
       onDropCapture={handleDrop}
     >
-      {/* Mosaic drop line: vertical = new column, horizontal = above/below */}
-      {!isNested && dropPosition && (
+      {/* Mosaic drop indicators: inside container, vertical column split, or horizontal above/below */}
+      {!isInsideRowColumn && dropPosition === 'inside' && (
+        <div className="mosaic-drop-inside" />
+      )}
+      {!isInsideRowColumn && dropPosition && dropPosition !== 'inside' && (
         <div
           className={cx(
             'mosaic-drop-line',
@@ -489,7 +646,9 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
           </div>
         )}
         <div className={`ui drag block inner ${type}`}>
-          {children}
+          <DecoFormContext.Provider value={childContext}>
+            {children}
+          </DecoFormContext.Provider>
           {selected && !required && editable && (
             <button
               type="button"

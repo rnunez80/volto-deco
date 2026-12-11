@@ -3,6 +3,10 @@ import {
   splitBlocksIntoRow,
   moveBlockIntoColumn,
   insertBlockAsNewColumn,
+  moveBlockToContainer,
+  moveBlockToRoot,
+  isLinearContainerBlock,
+  containsBlockId,
 } from './split';
 
 describe('splitBlocksIntoRow', () => {
@@ -476,5 +480,365 @@ describe('splitBlocksIntoRow', () => {
     const thirdColId = row.blocks_layout.items[2];
     expect(row.blocks[thirdColId].blocks['block-outside']).toBeDefined();
     expect(result.data.blocks['row-1'].blocks_layout.items.length).toBe(3);
+  });
+});
+
+describe('Bidirectional DnD between volto-deco and Group blocks', () => {
+  it('detects both direct (volto-groupblock) and .data-nested (eea group) containers', () => {
+    expect(
+      isLinearContainerBlock({
+        '@type': 'group',
+        blocks: {},
+        blocks_layout: { items: [] },
+      }),
+    ).toBe(true);
+    expect(
+      isLinearContainerBlock({
+        '@type': 'group',
+        data: { blocks: {}, blocks_layout: { items: [] } },
+      }),
+    ).toBe(true);
+    expect(
+      isLinearContainerBlock({
+        '@type': 'decoGroup',
+        blocks: {},
+        blocks_layout: { items: [] },
+      }),
+    ).toBe(true);
+    expect(
+      isLinearContainerBlock({
+        '@type': 'row',
+        blocks: {},
+        blocks_layout: { items: [] },
+      }),
+    ).toBe(false);
+    expect(
+      isLinearContainerBlock({
+        '@type': 'rowColumn',
+        blocks: {},
+        blocks_layout: { items: [] },
+      }),
+    ).toBe(false);
+  });
+
+  it('moves a block from a Deco column into an empty EEA group (replacing default empty slate) and cleans up empty source column', () => {
+    const formData = {
+      blocks: {
+        'row-1': {
+          '@type': 'row',
+          gridTemplate: '1fr 1fr',
+          blocks_layout: { items: ['col-1', 'col-2'] },
+          blocks: {
+            'col-1': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'b-1': { '@type': 'slate', value: ['Keep'] } },
+              blocks_layout: { items: ['b-1'] },
+            },
+            'col-2': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'b-move': { '@type': 'image', url: 'pic.jpg' } },
+              blocks_layout: { items: ['b-move'] },
+            },
+          },
+        },
+        'group-1': {
+          '@type': 'group',
+          data: {
+            blocks: {
+              'empty-placeholder': {
+                '@type': 'slate',
+                value: [{ type: 'p', children: [{ text: '' }] }],
+                plaintext: '',
+              },
+            },
+            blocks_layout: { items: ['empty-placeholder'] },
+          },
+        },
+      },
+      blocks_layout: { items: ['row-1', 'group-1'] },
+    };
+
+    const result = moveBlockToContainer(
+      formData,
+      'b-move',
+      'group-1',
+      null,
+      'inside',
+    );
+
+    // Empty placeholder replaced; b-move inserted cleanly
+    const groupData = result.blocks['group-1'].data;
+    expect(groupData.blocks_layout.items).toEqual(['b-move']);
+    expect(groupData.blocks['b-move']).toEqual({
+      '@type': 'image',
+      url: 'pic.jpg',
+    });
+    expect(groupData.blocks['empty-placeholder']).toBeUndefined();
+
+    // Emptied col-2 removed from row-1
+    expect(result.blocks['row-1'].blocks_layout.items).toEqual(['col-1']);
+    expect(result.blocks['row-1'].blocks['col-2']).toBeUndefined();
+  });
+
+  it('moves a block from a Deco column into a non-empty direct volto-groupblock and removes emptied single-col row', () => {
+    const formData = {
+      blocks: {
+        'row-1': {
+          '@type': 'row',
+          blocks_layout: { items: ['col-1'] },
+          blocks: {
+            'col-1': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'b-only': { '@type': 'slate', value: ['Moving'] } },
+              blocks_layout: { items: ['b-only'] },
+            },
+          },
+        },
+        'group-1': {
+          '@type': 'group',
+          blocks: {
+            'g-existing': { '@type': 'slate', value: ['Inside group'] },
+          },
+          blocks_layout: { items: ['g-existing'] },
+        },
+      },
+      blocks_layout: { items: ['row-1', 'group-1'] },
+    };
+
+    const result = moveBlockToContainer(
+      formData,
+      'b-only',
+      'group-1',
+      'g-existing',
+      'top',
+    );
+
+    expect(result.blocks_layout.items).toEqual(['group-1']);
+    expect(result.blocks['row-1']).toBeUndefined();
+    expect(result.blocks['group-1'].blocks_layout.items).toEqual([
+      'b-only',
+      'g-existing',
+    ]);
+    expect(result.blocks['group-1'].blocks['b-only']).toEqual({
+      '@type': 'slate',
+      value: ['Moving'],
+    });
+  });
+
+  it('drags a block from a Group next to a Deco column to create a new column, preserving non-deleted empty Group', () => {
+    const formData = {
+      blocks: {
+        'row-1': {
+          '@type': 'row',
+          gridTemplate: '1fr 1fr',
+          blocks_layout: { items: ['col-1', 'col-2'] },
+          blocks: {
+            'col-1': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'b-1': { '@type': 'slate' } },
+              blocks_layout: { items: ['b-1'] },
+            },
+            'col-2': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'b-2': { '@type': 'slate' } },
+              blocks_layout: { items: ['b-2'] },
+            },
+          },
+        },
+        'group-1': {
+          '@type': 'group',
+          data: {
+            blocks: { 'g-block': { '@type': 'teaser', title: 'From Group' } },
+            blocks_layout: { items: ['g-block'] },
+          },
+        },
+      },
+      blocks_layout: { items: ['row-1', 'group-1'] },
+    };
+
+    const result = insertBlockAsNewColumn(
+      formData,
+      'g-block',
+      'row-1',
+      'col-2',
+      'after',
+    );
+
+    expect(result.blocks['row-1'].blocks_layout.items.length).toBe(3);
+    const col3 = result.blocks['row-1'].blocks_layout.items[2];
+    expect(result.blocks['row-1'].blocks[col3].blocks['g-block']).toEqual({
+      '@type': 'teaser',
+      title: 'From Group',
+    });
+    // Group container still exists even though it is now empty
+    expect(result.blocks['group-1']).toBeDefined();
+    expect(result.blocks['group-1'].data.blocks_layout.items).toEqual([]);
+    expect(result.blocks['group-1'].data.blocks['g-block']).toBeUndefined();
+  });
+
+  it('moves an entire Deco row into a Group, supports inner column edits & nested DnD, then drags the row back to Root', () => {
+    const initial = {
+      blocks: {
+        'row-1': {
+          '@type': 'row',
+          style_name: 'grayBox',
+          blockWidth: 'wide',
+          gridTemplate: '1fr 1fr',
+          blocks_layout: { items: ['col-1', 'col-2'] },
+          blocks: {
+            'col-1': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'r-b1': { '@type': 'slate', value: ['Col 1'] } },
+              blocks_layout: { items: ['r-b1'] },
+            },
+            'col-2': {
+              '@type': 'rowColumn',
+              width: '1fr',
+              blocks: { 'r-b2': { '@type': 'slate', value: ['Col 2'] } },
+              blocks_layout: { items: ['r-b2'] },
+            },
+          },
+        },
+        'group-1': {
+          '@type': 'group',
+          data: {
+            blocks: {
+              'g-top': { '@type': 'slate', value: ['Header in Group'] },
+            },
+            blocks_layout: { items: ['g-top'] },
+          },
+        },
+        'root-extra': { '@type': 'image', url: 'extra.png' },
+      },
+      blocks_layout: { items: ['row-1', 'group-1', 'root-extra'] },
+    };
+
+    // 1. Drag entire row-1 into group-1
+    const inGroup = moveBlockToContainer(
+      initial,
+      'row-1',
+      'group-1',
+      'g-top',
+      'bottom',
+    );
+    expect(inGroup.blocks_layout.items).toEqual(['group-1', 'root-extra']);
+    expect(inGroup.blocks['row-1']).toBeUndefined();
+    const nestedRow = inGroup.blocks['group-1'].data.blocks['row-1'];
+    expect(nestedRow['@type']).toBe('row');
+    expect(nestedRow.style_name).toBe('grayBox');
+    expect(nestedRow.blockWidth).toBe('wide');
+    expect(inGroup.blocks['group-1'].data.blocks_layout.items).toEqual([
+      'g-top',
+      'row-1',
+    ]);
+
+    // 2. While row-1 is nested inside group-1, drag root-extra into row-1's col-1
+    const editedInsideGroup = moveBlockIntoColumn(
+      inGroup,
+      'root-extra',
+      'row-1',
+      'col-1',
+      null,
+    );
+    expect(editedInsideGroup.blocks_layout.items).toEqual(['group-1']);
+    expect(editedInsideGroup.blocks['root-extra']).toBeUndefined();
+    expect(
+      editedInsideGroup.blocks['group-1'].data.blocks['row-1'].blocks['col-1']
+        .blocks_layout.items,
+    ).toEqual(['r-b1', 'root-extra']);
+
+    // 3. Drag r-b2 out of the nested row into the enclosing group-1 (triggers nested col cleanup!)
+    const extractedToGroup = moveBlockToContainer(
+      editedInsideGroup,
+      'r-b2',
+      'group-1',
+      'g-top',
+      'bottom',
+    );
+    const groupAfterExtract = extractedToGroup.blocks['group-1'].data;
+    expect(groupAfterExtract.blocks_layout.items).toEqual([
+      'g-top',
+      'r-b2',
+      'row-1',
+    ]);
+    expect(groupAfterExtract.blocks['row-1'].blocks_layout.items).toEqual([
+      'col-1',
+    ]);
+
+    // 4. Drag entire row-1 back out to Root below group-1
+    const backAtRoot = moveBlockToRoot(
+      extractedToGroup,
+      'row-1',
+      'group-1',
+      'bottom',
+    );
+    expect(backAtRoot.blocks_layout.items).toEqual(['group-1', 'row-1']);
+    expect(backAtRoot.blocks['group-1'].data.blocks['row-1']).toBeUndefined();
+    expect(backAtRoot.blocks['row-1'].blocks['col-1'].blocks_layout.items).toEqual([
+      'r-b1',
+      'root-extra',
+    ]);
+  });
+
+  it('prevents cyclic drops (dragging a Group into itself or into a Row nested inside it)', () => {
+    const formData = {
+      blocks: {
+        'group-outer': {
+          '@type': 'group',
+          data: {
+            blocks: {
+              'group-inner': {
+                '@type': 'group',
+                data: {
+                  blocks: { 'b-1': { '@type': 'slate' } },
+                  blocks_layout: { items: ['b-1'] },
+                },
+              },
+              'row-inner': {
+                '@type': 'row',
+                blocks_layout: { items: ['col-1'] },
+                blocks: {
+                  'col-1': {
+                    '@type': 'rowColumn',
+                    blocks: {},
+                    blocks_layout: { items: [] },
+                  },
+                },
+              },
+            },
+            blocks_layout: { items: ['group-inner', 'row-inner'] },
+          },
+        },
+      },
+      blocks_layout: { items: ['group-outer'] },
+    };
+
+    expect(
+      containsBlockId(formData.blocks['group-outer'], 'group-inner'),
+    ).toBe(true);
+    expect(containsBlockId(formData.blocks['group-outer'], 'b-1')).toBe(true);
+
+    // Self drop
+    expect(
+      moveBlockToContainer(formData, 'group-outer', 'group-outer', null, 'inside'),
+    ).toBe(formData);
+    // Drop outer group into inner group
+    expect(
+      moveBlockToContainer(formData, 'group-outer', 'group-inner', null, 'inside'),
+    ).toBe(formData);
+    // Drop outer group into its own nested row column
+    expect(
+      moveBlockIntoColumn(formData, 'group-outer', 'row-inner', 'col-1', null),
+    ).toBe(formData);
+    // Split outer group with its own child
+    expect(
+      splitBlocksIntoRow(formData, 'b-1', 'group-outer', 'right').blocks,
+    ).toBe(formData.blocks);
   });
 });

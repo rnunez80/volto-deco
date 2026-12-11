@@ -283,7 +283,7 @@ export function normalizeContentBlocks(
     if (isLegacyContainerBlock(blockData) || blockData['@type'] === 'row') {
       normalizedBlocks[blockId] = normalizeRowData(blockData);
     } else if (blockData.blocks && blockData.blocks_layout) {
-      // Any other container block (e.g. tabs, accordion, group)
+      // Any other direct container block (e.g. tabs, accordion, @plone/volto-groupblock)
       const childNormalized = normalizeContentBlocks(
         blockData.blocks,
         blockData.blocks_layout,
@@ -292,6 +292,20 @@ export function normalizeContentBlocks(
         ...blockData,
         blocks: childNormalized.blocks,
         blocks_layout: childNormalized.blocks_layout,
+      };
+    } else if (blockData.data?.blocks && blockData.data?.blocks_layout) {
+      // Nested container block (e.g. @eeacms/volto-group-block)
+      const childNormalized = normalizeContentBlocks(
+        blockData.data.blocks,
+        blockData.data.blocks_layout,
+      );
+      normalizedBlocks[blockId] = {
+        ...blockData,
+        data: {
+          ...blockData.data,
+          blocks: childNormalized.blocks,
+          blocks_layout: childNormalized.blocks_layout,
+        },
       };
     } else {
       normalizedBlocks[blockId] = blockData;

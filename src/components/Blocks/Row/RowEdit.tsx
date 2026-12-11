@@ -11,7 +11,13 @@ import config from '@plone/volto/registry';
 import BlockChooser from '@plone/volto/components/manage/BlockChooser/BlockChooser';
 import Icon from '@plone/volto/components/theme/Icon/Icon';
 import trashSVG from '@plone/volto/icons/delete.svg';
-import { moveBlockIntoColumn, insertBlockAsNewColumn } from './split';
+import {
+  moveBlockIntoColumn,
+  insertBlockAsNewColumn,
+  findBlockById,
+  containsBlockId,
+} from './split';
+import { useDecoFormContext } from './DecoFormContext';
 import { getImageUrl } from '../../../helpers/getImageUrl';
 
 interface RowEditProps {
@@ -64,6 +70,7 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
     manage,
   } = props;
   const dispatch = useDispatch();
+  const decoContext = useDecoFormContext();
   const metadata = props.metadata || props.properties;
   const rowInnerRef = useRef<HTMLDivElement>(null);
 
@@ -548,10 +555,22 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
     (a.mode !== 'into' ||
       (b.mode === 'into' && a.beforeId === b.beforeId && a.top === b.top));
 
+  const isRowDragCycle = (draggingId: string): boolean => {
+    if (!draggingId || draggingId === block) return true;
+    if (decoContext?.ancestorIds.includes(draggingId)) return true;
+    const rootData =
+      decoContext?.getRootFormData() ||
+      props.properties ||
+      props.content ||
+      props.metadata;
+    const draggedNode = rootData ? findBlockById(rootData, draggingId) : null;
+    return !!(draggedNode && containsBlockId(draggedNode, block));
+  };
+
   const handleColumnDragOver = (e: React.DragEvent, colId: string) => {
     const draggingId = getDraggingId();
     const native = e.nativeEvent as any;
-    if (!draggingId || native.__voltoDropHandled) {
+    if (!draggingId || native.__voltoDropHandled || isRowDragCycle(draggingId)) {
       if (dropHint) setDropHint(null);
       return;
     }
@@ -573,7 +592,12 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
   const handleRowOuterDragOver = (e: React.DragEvent) => {
     const draggingId = getDraggingId();
     const native = e.nativeEvent as any;
-    if (!draggingId || native.__voltoDropHandled || columnIds.length === 0) {
+    if (
+      !draggingId ||
+      native.__voltoDropHandled ||
+      columnIds.length === 0 ||
+      isRowDragCycle(draggingId)
+    ) {
       if (native.__voltoDropHandled && dropHint) setDropHint(null);
       return;
     }
@@ -626,7 +650,9 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
       e.dataTransfer.getData('text/volto-block-id') ||
       e.dataTransfer.getData('application/x-volto-block-id') ||
       getDraggingId();
-    if (!draggingId || native.__voltoDropHandled) return;
+    if (!draggingId || native.__voltoDropHandled || isRowDragCycle(draggingId)) {
+      return;
+    }
     native.__voltoDropHandled = true;
     e.preventDefault();
     e.stopPropagation();
@@ -788,6 +814,39 @@ const RowEdit: React.FC<RowEditProps> = (props) => {
     }
 
     // 4. Dragging a block from OUTSIDE the row into this row
+    // Use the atomic DecoFormContext root controller when nested (e.g. Row inside a Group)
+    // so blocks can be moved across Group <-> Root <-> Row boundaries in one update.
+    if (decoContext) {
+      const rootFormData = decoContext.getRootFormData();
+      if (!rootFormData) return;
+
+      const next =
+        hint.mode === 'into'
+          ? moveBlockIntoColumn(
+              rootFormData,
+              draggingId,
+              block,
+              colId,
+              hint.beforeId,
+            )
+          : insertBlockAsNewColumn(
+              rootFormData,
+              draggingId,
+              block,
+              colId,
+              hint.mode,
+            );
+
+      const updatedRow = findBlockById(next, block);
+      if (updatedRow) {
+        latestDataRef.current = updatedRow;
+      }
+      decoContext.onChangeRootFormData(next);
+      decoContext.selectAncestorChain();
+      handleSelectInnerBlock(draggingId);
+      return;
+    }
+
     const rootFormData = props.properties || props.content || props.metadata;
     if (!rootFormData || !props.onChangeFormData) return;
 

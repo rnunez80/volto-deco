@@ -2212,6 +2212,29 @@ body.content-view-edit
   top: 100%;
 }
 
+.mosaic-drop-inside {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  border: 2px dashed #007bc1;
+  background: rgba(0, 123, 193, 0.08);
+  border-radius: 6px;
+  pointer-events: none !important;
+  box-sizing: border-box;
+}
+
+.block-editor-group,
+.section-block,
+.block-editor-group > div,
+.section-block .blocks-form {
+  overflow: visible !important;
+}
+
+.section-block .block-editor-row .drag.handle.wrapper.is-row-handle,
+.block-editor-group .block-editor-row .drag.handle.wrapper.is-row-handle {
+  z-index: 250 !important;
+}
+
 /* --------------------------------------------------------------------------
    6. Interactive Column Resizer & Snapping Tooltip
    -------------------------------------------------------------------------- */
