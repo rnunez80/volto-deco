@@ -109,6 +109,11 @@ export default function installBlockWidth(config: ConfigType) {
             'title',
             'description',
           ].includes(blockName);
+          const isAlreadyStyleWrapped = Boolean(
+            (prevView as any)?.displayName?.startsWith(
+              'ViewBlockWithStyleWrapperFor',
+            ),
+          );
           const BlockWidthViewWrapper = (props: any) => {
             const blockWidth = props.data?.blockWidth;
             const styleName =
@@ -121,6 +126,7 @@ export default function installBlockWidth(config: ConfigType) {
                 props.data?.backgroundImage,
             );
             if (
+              !isAlreadyStyleWrapped &&
               needsStyledDivWrapper &&
               (isCustomWidth || hasStylePreset) &&
               props.className
@@ -131,8 +137,8 @@ export default function installBlockWidth(config: ConfigType) {
                   className: cx(
                     'block',
                     blockName,
-                    'styled',
-                    `styled-${blockName}`,
+                    hasStylePreset ? 'styled' : null,
+                    hasStylePreset ? `styled-${blockName}` : null,
                     props.className,
                   ),
                   style: props.style,
@@ -176,16 +182,19 @@ export default function installBlockWidth(config: ConfigType) {
   config.settings.styleClassNameExtenders.push(
     ({ data, classNames = [] }: any) => {
       const extra: string[] = [];
-      const blockWidth =
-        data?.['@type'] === 'headerTitle'
-          ? 'full'
-          : data?.blockWidth || 'default';
-      const widthClass = `has--block-width--${blockWidth}`;
-      if (!classNames.includes(widthClass)) {
-        extra.push(widthClass);
-      }
-      if (blockWidth === 'full' && !classNames.includes('full-width')) {
-        extra.push('full-width');
+      const isContained = classNames.includes('contained');
+      if (!isContained) {
+        const blockWidth =
+          data?.['@type'] === 'headerTitle'
+            ? 'full'
+            : data?.blockWidth || 'default';
+        const widthClass = `has--block-width--${blockWidth}`;
+        if (!classNames.includes(widthClass)) {
+          extra.push(widthClass);
+        }
+        if (blockWidth === 'full' && !classNames.includes('full-width')) {
+          extra.push('full-width');
+        }
       }
 
       const styleName = data?.style_name || data?.styles?.style_name;

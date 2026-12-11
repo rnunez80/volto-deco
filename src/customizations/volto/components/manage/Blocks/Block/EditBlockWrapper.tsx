@@ -123,8 +123,15 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
     String(properties?.id || '').startsWith('col-') ||
     parentContext?.parentContainerType === 'row';
   const isInsideLinearContainer = !isRootLevel && !isInsideRowColumn;
-  const isNested = !isRootLevel || isInsideRowColumn;
+  const isNested =
+    !isRootLevel || isInsideRowColumn || blockProps.isMainForm === false;
   const isLinearContainer = isLinearContainerBlock(data);
+
+  if (isNested) {
+    classNames = classNames.filter(
+      (c: string) => !c.startsWith('has--block-width--') && c !== 'full-width',
+    );
+  }
 
   // Ref-backed atomic root form bridge so nested containers (Groups, Rows-inside-Groups)
   // can read the full page tree and emit a single atomic root onChangeFormData.
@@ -534,7 +541,11 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
             data['@type'] === 'headerTitle'
               ? 'full'
               : data.blockWidth || 'default'
-          }`]: !isInsideRowColumn,
+          }`]:
+            !isNested &&
+            !classNames.some((c: string) => c.startsWith('has--block-width--')),
+          'is-nested-block': isNested,
+          'is-root-block': !isNested,
           'is-selected': selected,
           'is-multi-selected': multiSelected,
           selected: isSelectedOrMulti,

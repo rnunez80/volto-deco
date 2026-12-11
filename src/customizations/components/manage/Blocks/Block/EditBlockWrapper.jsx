@@ -104,6 +104,12 @@ const EditBlockWrapper = (props) => {
     String(blockProps.id || blockProps.block || '').startsWith('col-') ||
     String(properties?.id || '').startsWith('col-');
 
+  if (isNested) {
+    classNames = classNames.filter(
+      (c) => !c.startsWith('has--block-width--') && c !== 'full-width',
+    );
+  }
+
   const dispatch = useDispatch();
   const prevSelectedRef = useRef(selected);
 
@@ -357,7 +363,11 @@ const EditBlockWrapper = (props) => {
             data['@type'] === 'headerTitle'
               ? 'full'
               : data.blockWidth || 'default'
-          }`]: !isNested,
+          }`]:
+            !isNested &&
+            !classNames.some((c) => c.startsWith('has--block-width--')),
+          'is-nested-block': isNested,
+          'is-root-block': !isNested,
           'is-selected': selected,
           'is-multi-selected': multiSelected,
           selected: isSelectedOrMulti,
