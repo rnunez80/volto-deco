@@ -381,7 +381,12 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
         : null);
     const pos = dropPosition || computeDropPosition(e);
 
-    if (draggingId && !isDragCycle(draggingId) && properties && onChangeFormData) {
+    if (
+      draggingId &&
+      !isDragCycle(draggingId) &&
+      properties &&
+      onChangeFormData
+    ) {
       if (isInsideRowColumn) {
         const currentItems: string[] = properties.blocks_layout?.items || [];
         if (currentItems.includes(draggingId) && currentItems.includes(block)) {
@@ -469,7 +474,12 @@ const EditBlockWrapper: React.FC<EditBlockWrapperProps> = (props) => {
         }
       } else {
         const edgePos = (pos === 'top' ? 'top' : 'bottom') as 'top' | 'bottom';
-        const result = moveBlockToRoot(rootFormData, draggingId, block, edgePos);
+        const result = moveBlockToRoot(
+          rootFormData,
+          draggingId,
+          block,
+          edgePos,
+        );
         emitRootFormData(result);
         if (onSelectBlock) {
           onSelectBlock(draggingId);

@@ -486,8 +486,8 @@ svg.block-add-button.new-add-block,
 .tabs-block [class*='block-editor-'] > div > .drag.handle.wrapper:not(.is-row-handle),
 .row-column .drag.handle.wrapper.is-nested-handle {
   position: absolute !important;
-  left: 6px !important;
-  top: 6px !important;
+  left: 0 !important;
+  top: -24px !important;
   margin-left: 0 !important;
   z-index: 140 !important;
   width: 26px !important;
@@ -533,8 +533,8 @@ svg.block-add-button.new-add-block,
 .accordion-block [class*='block-editor-'] > div > .ui.drag.block.inner > .delete-button,
 .tabs-block [class*='block-editor-'] > div > .ui.drag.block.inner > .block-delete-button.delete-button,
 .tabs-block [class*='block-editor-'] > div > .ui.drag.block.inner > .delete-button {
-  right: 6px !important;
-  top: 6px !important;
+  right: 4px !important;
+  top: -24px !important;
   margin-right: 0 !important;
   z-index: 140 !important;
 }
@@ -565,22 +565,49 @@ body.is-dragging-volto-block .row-column .ui.drag.block.inner {
   width: 100%;
   box-sizing: border-box;
   align-items: flex-start;
+  --deco-row-gap: 1.5rem;
 }
 
 .row-inner-container.gap--small {
+  --deco-row-gap: 0.75rem;
   gap: 0.75rem;
 }
 
 .row-inner-container.gap--large {
+  --deco-row-gap: 2.5rem;
   gap: 2.5rem;
 }
 
 .row-inner-container.gap--none {
+  --deco-row-gap: 0px;
   gap: 0;
 }
 
 .row-inner-container:not(.gap--small):not(.gap--large):not(.gap--none) {
+  --deco-row-gap: 1.5rem;
   gap: 1.5rem;
+}
+
+.row-inner-container:has(.button-style-step) {
+  align-items: stretch !important;
+}
+
+.row-inner-container > .row-column:has(.button-style-step) {
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.row-inner-container > .row-column:has(.button-style-step) .blocks-form,
+.row-inner-container > .row-column:has(.button-style-step) .blocks-form > fieldset,
+.row-inner-container > .row-column:has(.button-style-step) .blocks-form > fieldset > div,
+.row-inner-container > .row-column:has(.button-style-step) .block-editor-__button,
+.row-inner-container > .row-column:has(.button-style-step) .block-editor-__button > div,
+.row-inner-container > .row-column:has(.button-style-step) .block-editor-__button .ui.drag.block.inner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: visible !important;
 }
 
 .row-inner-container.align--stretch {
@@ -1017,10 +1044,10 @@ figure.block.image.align.center img,
 }
 
 #page-document > .block.image.align.full,
-.view-wrapper .block.image.align.full:not(.row-column *),
-#view .block.image.align.full:not(.row-column *),
+.view-wrapper .block.image.align.full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+#view .block.image.align.full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 body:not(.view-editview):not(.content-view-edit):not(.view-addview)
-  .block.image.align.full:not(.row-column *) {
+  .block.image.align.full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
   position: relative !important;
   left: 50% !important;
   right: 50% !important;
@@ -1044,13 +1071,22 @@ body:not(.view-editview):not(.content-view-edit):not(.view-addview)
 }
 
 .block.image.align.full img,
+.block.image.align.full img.full-width,
 .block.image.align.full img.large,
 .block.image.align.full img.medium,
 .block.image.align.full img.small,
+.block.image.has--block-width--full img,
+.block.image.has--block-width--full img.full-width,
 .block-editor-image.full img,
+.block-editor-image.full img.full-width,
 .block-editor-image.full img.large,
 .block-editor-image.full img.medium,
 .block-editor-image.full img.small {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   float: none !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -1280,8 +1316,31 @@ body.has-sidebar-collapsed {
     [class*='block-editor-'].is-root-block
     > div
     > .drag.handle.wrapper:not(.is-row-handle),
+  .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.block-editor-row):not(.is-nested-block)
+    > div
+    > .drag.handle.wrapper:not(.is-row-handle),
   #page-edit
-    [class*='block-editor-']:not(.is-nested-block)
+    .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.block-editor-row):not(.is-nested-block)
+    > div
+    > .drag.handle.wrapper:not(.is-row-handle),
+  #page-add
+    .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.block-editor-row):not(.is-nested-block)
+    > div
+    > .drag.handle.wrapper:not(.is-row-handle),
+  body.view-editview
+    .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.block-editor-row):not(.is-nested-block)
     > div
     > .drag.handle.wrapper:not(.is-row-handle) {
     left: 6px !important;
@@ -1294,8 +1353,26 @@ body.has-sidebar-collapsed {
     > div
     > .ui.drag.block.inner
     > .delete-button,
+  .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.is-nested-block)
+    > div
+    > .ui.drag.block.inner
+    > .delete-button,
   #page-edit
-    [class*='block-editor-']:not(.is-nested-block)
+    .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.is-nested-block)
+    > div
+    > .ui.drag.block.inner
+    > .delete-button,
+  #page-add
+    .blocks-form
+    fieldset
+    > div
+    > [class*='block-editor-']:not(.is-nested-block)
     > div
     > .ui.drag.block.inner
     > .delete-button {
@@ -1390,31 +1467,31 @@ body:not(.view-editview):not(.content-view-edit)
 #page-document
   [class*='has--block-width--narrow']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #page-document
   .has--block-width--narrow:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 .view-wrapper
   [class*='has--block-width--narrow']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 .view-wrapper
   .has--block-width--narrow:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #view
   [class*='has--block-width--narrow']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #view
   .has--block-width--narrow:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 body:not(.view-editview):not(.content-view-edit)
   .block.has--block-width--narrow:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
   max-width: min(var(--narrow-container-width, 720px), 100%) !important;
   width: 100% !important;
   margin-left: auto !important;
@@ -1427,31 +1504,31 @@ body:not(.view-editview):not(.content-view-edit)
 #page-document
   [class*='has--block-width--default']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #page-document
   .has--block-width--default:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 .view-wrapper
   [class*='has--block-width--default']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 .view-wrapper
   .has--block-width--default:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #view
   [class*='has--block-width--default']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #view
   .has--block-width--default:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 body:not(.view-editview):not(.content-view-edit)
   .block.has--block-width--default:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
   max-width: min(var(--default-container-width, 940px), 100%) !important;
   width: 100% !important;
   margin-left: auto !important;
@@ -1464,31 +1541,31 @@ body:not(.view-editview):not(.content-view-edit)
 #page-document
   [class*='has--block-width--layout']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #page-document
   .has--block-width--layout:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 .view-wrapper
   [class*='has--block-width--layout']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 .view-wrapper
   .has--block-width--layout:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #view
   [class*='has--block-width--layout']:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 #view
   .has--block-width--layout:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *),
 body:not(.view-editview):not(.content-view-edit)
   .block.has--block-width--layout:not(.cinematicSlider):not(
     .cinematicHorizontalScroll
-  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
+  ):not(.cinematic-slider-wrapper):not(.cinematic-horizontal-scroll):not(.align.full):not(.contained):not(.row-column *):not(.section-block *):not(.block.group *):not(.styled-group *):not(.accordion-block *):not(.tabs-block *) {
   position: relative !important;
   left: 50% !important;
   right: 50% !important;
@@ -3219,17 +3296,15 @@ aside.sidebar-container {
   z-index: 0;
 }
 
-:where(
-    .block.row.has--block-width--full.stat-cards-primary-box::before,
-    .block.row.has--block-width--full.stat-cards-primary-box::after,
-    .block.row.has--block-width--full.has--style_name--statCardsPrimary::before,
-    .block.row.has--block-width--full.has--style_name--statCardsPrimary::after,
-    .row-edit-container.has--block-width--full.stat-cards-primary-box::before,
-    .row-edit-container.has--block-width--full.stat-cards-primary-box::after,
-    .row-edit-container.has--block-width--full.has--style_name--statCardsPrimary::before,
-    .row-edit-container.has--block-width--full.has--style_name--statCardsPrimary::after
-  ) {
-  border-radius: 0;
+.block.row:is(.has--block-width--full, .full-width):is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::before,
+.block.row:is(.has--block-width--full, .full-width):is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::after,
+.row-edit-container:is(.has--block-width--full, .full-width):is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::before,
+.row-edit-container:is(.has--block-width--full, .full-width):is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::after,
+.block-editor-row:is(.has--block-width--full, .full-width) .block.row:is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::before,
+.block-editor-row:is(.has--block-width--full, .full-width) .block.row:is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::after,
+.ui.drag.block.inner .block.row:is(.has--block-width--full, .full-width):is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::before,
+.ui.drag.block.inner .block.row:is(.has--block-width--full, .full-width):is(.stat-cards-primary-box, .has--style_name--statCardsPrimary)::after {
+  border-radius: 0 !important;
 }
 
 .block.row.stat-cards-primary-box > .block-inner-container,
@@ -3591,7 +3666,7 @@ aside.sidebar-container {
   overflow: visible !important;
 }
 
-/* Full width blocks: No border radius (placed after :where() card radius so it wins cleanly without !important) */
+/* Full width blocks: No border radius (including ::before / ::after background layers) */
 .has--block-width--full,
 .full-width,
 .styled-title.has--block-width--full,
@@ -3611,8 +3686,14 @@ aside.sidebar-container {
 [class*='block-editor-'].has--block-width--full,
 [class*='block-editor-'].full-width,
 [class*='block-editor-'].has--block-width--full [class*='styled-'],
-[class*='block-editor-'].full-width [class*='styled-'] {
-  border-radius: 0;
+[class*='block-editor-'].full-width [class*='styled-'],
+.block.row:is(.has--block-width--full, .full-width)::before,
+.block.row:is(.has--block-width--full, .full-width)::after,
+.row-edit-container:is(.has--block-width--full, .full-width)::before,
+.row-edit-container:is(.has--block-width--full, .full-width)::after,
+:is(.styled, [class*='styled-']):is(.has--block-width--full, .full-width):not(.contained)::before,
+:is(.styled, [class*='styled-']):is(.has--block-width--full, .full-width):not(.contained)::after {
+  border-radius: 0 !important;
 }
 
 /* 2. Uniform padding on styled blocks in View and Edit modes (theme-overridable via :where / no !important) */
@@ -3784,15 +3865,21 @@ aside.sidebar-container {
 
 /* Unstyled standalone title/description/slate wrappers in View Mode */
 #page-document > .block.title:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']),
+#page-document > .styled-title:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']),
 #page-document > .block.description:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']),
-#page-document > .block.slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']) {
+#page-document > .styled-description:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']),
+#page-document > .block.slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']),
+#page-document > .styled-slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']) {
   margin-top: 0 !important;
   margin-bottom: var(--deco-block-gap, 1.35rem) !important;
 }
 
 #page-document > .block.slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > :is(h1, h2, h3, h4, h5, h6):only-child,
+#page-document > .styled-slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > :is(h1, h2, h3, h4, h5, h6):only-child,
 #page-document > .block.title:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > :is(h1, h2, h3, h4, h5, h6):only-child,
-#page-document > .block.description:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > p:only-child {
+#page-document > .styled-title:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > :is(h1, h2, h3, h4, h5, h6):only-child,
+#page-document > .block.description:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > p:only-child,
+#page-document > .styled-description:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image) > p:only-child {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
@@ -3800,6 +3887,7 @@ aside.sidebar-container {
 /* Non-first heading blocks in View Mode */
 #page-document > :is(h1, h2, h3, h4, h5, h6):not(:first-child):not([style*='margin']),
 #page-document > .block.slate:not(:first-child):not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):first-child),
+#page-document > .styled-slate:not(:first-child):not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):first-child),
 .row-column > :is(h1, h2, h3, h4, h5, h6):not(:first-child):not([style*='margin']),
 .section-block > :is(h1, h2, h3, h4, h5, h6):not(:first-child):not([style*='margin']),
 .block.group > :is(h1, h2, h3, h4, h5, h6):not(:first-child):not([style*='margin']) {
@@ -3809,7 +3897,9 @@ aside.sidebar-container {
 
 #page-document > :is(h1, h2, h3, h4, h5, h6):first-child:not([style*='margin']),
 #page-document > .block.slate:first-child:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):first-child),
-#page-document > .block.slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):only-child) {
+#page-document > .styled-slate:first-child:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):first-child),
+#page-document > .block.slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):only-child),
+#page-document > .styled-slate:not([class*='-box']):not([class*='has--style_name--']):not(.has--background):not(.has--background-image):not([style*='margin']):has(> :is(h1, h2, h3, h4, h5, h6):only-child) {
   margin-bottom: 0.75rem !important;
 }
 
@@ -3994,6 +4084,12 @@ body.view-editview .blocks-form [class*='block-editor-'],
 .section-block .blocks-form > fieldset > div > .block-editor-row:not(:last-child),
 .section-block .blocks-form > fieldset > div > .block-editor-group:not(:last-child) {
   margin-bottom: var(--deco-block-gap, 1.35rem) !important;
+}
+
+/* Re-apply top gap after full-width bands in Edit Mode after the [class*='block-editor-'] margin reset */
+.blocks-form fieldset > div > .has--block-width--full + :not(.has--block-width--full):not(.full):not(.block-editor-image.full):not(.block-editor-image:has(.block.image.align.full)):not([style*='margin']),
+#page-edit .blocks-form fieldset > div > .has--block-width--full + :not(.has--block-width--full):not(.full):not(.block-editor-image.full):not(.block-editor-image:has(.block.image.align.full)):not([style*='margin']) {
+  margin-top: var(--deco-block-gap, 1.35rem) !important;
 }
 
 /* Title & Description/Summary blocks in Edit Mode: zero outer margin & zero inner margin collapse; padding-bottom matches View */
@@ -4192,12 +4288,12 @@ body.content-view-edit .block.accordion:not(.inner) {
 .blocks-form .block-editor-group fieldset > legend,
 #page-edit .block-editor-group fieldset > legend,
 #page-add .block-editor-group fieldset > legend {
-  top: 0 !important;
-  left: 0 !important;
+  top: -20px !important;
+  left: 32px !important;
   font-size: 11px !important;
   line-height: 1.2 !important;
   padding: 2px 8px !important;
-  border-radius: 0 0 4px 0 !important;
+  border-radius: 4px 4px 0 0 !important;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease;

@@ -109,10 +109,13 @@ export default function installBlockWidth(config: ConfigType) {
             'title',
             'description',
           ].includes(blockName);
+          const prevDisplayName =
+            (prevView as any)?.displayName || (prevView as any)?.name || '';
           const isAlreadyStyleWrapped = Boolean(
-            (prevView as any)?.displayName?.startsWith(
-              'ViewBlockWithStyleWrapperFor',
-            ),
+            (prevView as any)?._styleWrapped ||
+              prevDisplayName.includes('ViewBlockWithStyleWrapperFor') ||
+              prevDisplayName.includes('BlockStyleWrapperView') ||
+              prevDisplayName.includes('StyleWrapperView'),
           );
           const BlockWidthViewWrapper = (props: any) => {
             const blockWidth = props.data?.blockWidth;

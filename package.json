@@ -1,6 +1,6 @@
 {
   "name": "volto-deco",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Volto Deco: Standalone modern 2D canvas drag-and-drop and multi-column row grid layout system for Plone Volto.",
   "main": "src/index.ts",
   "author": "Rafael Nunez",

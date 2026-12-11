@@ -2,6 +2,20 @@
 
 All notable changes to `volto-deco` will be documented in this file.
 
+## 1.4.0 (2026-12-11)
+
+### Bidirectional Drag-and-Drop with Group Containers (`DecoFormContext.tsx`, `EditBlockWrapper.tsx`, `RowEdit.tsx`, `split.ts`, `normalize.ts`, `deco.css`)
+- **Cross-Boundary Drag & Drop:** Propagated root form state via `DecoFormContext` for atomic drops across root, row, and group container boundaries with cycle detection, linear container DnD helpers, inside-drop/overflow styles, recursive `.data.blocks` normalization, and unit test coverage (`normalize.test.ts`, `split.test.ts`).
+
+### View/Edit Spacing Parity, Page Gutters & Nested Block Isolation (`blockWidth.ts`, `EditBlockWrapper.tsx`, `EditBlockWrapper.jsx`, `deco.css`)
+- **Double-Wrapper & Width Class Guards (`blockWidth.ts`, `EditBlockWrapper.tsx`, `EditBlockWrapper.jsx`):**
+  - Prevented `BlockWidthViewWrapper` from double-wrapping already style-wrapped views (`_styleWrapped` / `ViewBlockWithStyleWrapperFor`) so single styled rows render as a single box on View, applied `styled` classes only for active presets, treated `isMainForm === false` blocks as nested, marked root/nested wrappers with `.is-root-block` / `.is-nested-block`, and omitted `has--block-width--*` / `full-width` classes on `contained` / nested blocks.
+- **Page Gutters, Handles & Nested Group/Accordion Positioning (`deco.css`):**
+  - Unified `--deco-page-gutter: 48px` (`20px` on mobile) and `--deco-block-gap: 1.35rem`, enforced non-full-width page-edge gutters without leaking into nested containers, aligned standalone `.styled-title`/`.styled-description`/`.styled-slate` and heading margins across View/Edit, positioned desktop/full-width/nested/mobile drag & delete handles with matching mobile selector specificity, and moved nested handles (`top: -24px`) and Group/Accordion legends (`top: -20px`) above content.
+- **Full-Width Images, Zero Radius & Step Button Row Stretch (`deco.css`):**
+  - Reset `.full-width` breakout offsets on `<img>` inside `.block.image.align.full` / `.has--block-width--full` so logged-in full-width images fill `#main` edge-to-edge without right gaps.
+  - Forced `border-radius: 0 !important` on full-width styled blocks/rows and their `::before`/`::after` background layers (including `statCardsPrimary`), and added `--deco-row-gap` and `.row-inner-container:has(.button-style-step)` stretch/overflow support for interlocking step buttons.
+
 ## 1.3.0 (2026-11-29)
 
 ### Volto 19 Modernization & Vanilla Volto Compatibility (`Sidebar.tsx`, `EditBlockWrapper.tsx`, `package.json`)
