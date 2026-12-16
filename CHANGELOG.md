@@ -2,6 +2,12 @@
 
 All notable changes to `volto-deco` will be documented in this file.
 
+## 1.4.1 (2026-12-16)
+
+### Full-Width Centering & Left/Right Block Selectors (`src/theme/deco.css`)
+- Used `left: auto`/`right: auto` with `50%`-offset margins for full-width image and layout-width centering.
+- Excluded `.left` and `.right` blocks from full-width image expansion and post-band top-margin rules, and excluded `.block-editor-image` and `.block-editor-video` from the edit-mode full-width inner container selector.
+
 ## 1.4.0 (2026-12-11)
 
 ### Bidirectional Drag-and-Drop with Group Containers (`DecoFormContext.tsx`, `EditBlockWrapper.tsx`, `RowEdit.tsx`, `split.ts`, `normalize.ts`, `deco.css`)
