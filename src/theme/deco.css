@@ -2097,12 +2097,12 @@ body.content-view-edit .block-editor-image.full img,
 }
 
 /* Full-width row inner container centered with up to 1440px layout width + gutter */
-#page-document .block.row.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) .block-inner-container,
-.view-wrapper .block.row.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) .block-inner-container,
-.blocks-form .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
-body.content-view-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
-body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
-#page-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container {
+#page-document .block.row.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) > .block-inner-container,
+.view-wrapper .block.row.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) > .block-inner-container,
+.blocks-form .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
+body.content-view-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
+body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
+#page-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container {
   max-width: min(
     calc(var(--layout-container-width, 1440px) + (2 * var(--deco-page-gutter, 48px))),
     100%
@@ -2118,22 +2118,28 @@ body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.
 /* Full-width row with style preset: edge-to-edge background with centered inner content in both View and Edit modes */
 #page-document
   .block.row.has--block-width--full[class*='has--style_name--']:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *)
-  .block-inner-container,
+  > .block-inner-container,
 #page-document
   .block.row.has--block-width--full[class*='-box']:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *)
-  .block-inner-container,
+  > .block-inner-container,
 .view-wrapper
   .block.row.has--block-width--full[class*='has--style_name--']:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *)
-  .block-inner-container,
+  > .block-inner-container,
 .view-wrapper
   .block.row.has--block-width--full[class*='-box']:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *)
-  .block-inner-container,
+  > .block-inner-container,
 .blocks-form
   .block-editor-row.has--block-width--full[class*='has--style_name--']:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *)
-  .block-inner-container,
+  > div
+  > .ui.drag.block.inner
+  > .block.row
+  > .block-inner-container,
 .blocks-form
   .block-editor-row.has--block-width--full[class*='-box']:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *)
-  .block-inner-container {
+  > div
+  > .ui.drag.block.inner
+  > .block.row
+  > .block-inner-container {
   max-width: min(
     calc(var(--layout-container-width, 1440px) + (2 * var(--deco-page-gutter, 48px))),
     100%
@@ -4803,8 +4809,8 @@ body.view-addview .block-editor-row[class*='has--style_name--'],
 }
 
 /* Full-width block inner container centered with up to 1440px layout width + page gutter */
-#page-document .block.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) .block-inner-container,
-.view-wrapper .block.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) .block-inner-container,
+#page-document .block.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) > .block-inner-container,
+.view-wrapper .block.has--block-width--full:not(.contained):not(.row-column *):not(.section-block *):not(.block.group *) > .block-inner-container,
 #page-document
   > .has--block-width--full:not(.row):not(.header-title):not(.video-hero):not(
     .image
@@ -4816,10 +4822,10 @@ body.view-addview .block-editor-row[class*='has--style_name--'],
     [class*='-box']
   )
   > *:not(.block-inner-container),
-.blocks-form .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
-body.content-view-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
-body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
-#page-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) .block-inner-container,
+.blocks-form .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
+body.content-view-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
+body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
+#page-edit .block.row.has--block-width--full:not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *) > .block-inner-container,
 .blocks-form
   [class*='block-editor-']:not(.block-editor-row):not(
     .block-editor-image
@@ -4828,7 +4834,8 @@ body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.
   ):not(.block-editor-videohero):not(.block-editor-cinematicSlider):not(
     .block-editor-cinematicHorizontalScroll
   ).has--block-width--full:not([class*='has--style_name--']):not([class*='-box']):not(.is-nested-block):not(.row-column *):not(.section-block *):not(.block-editor-group *)
-  .ui.drag.block.inner {
+  > div
+  > .ui.drag.block.inner {
   max-width: min(
     calc(var(--layout-container-width, 1440px) + (2 * var(--deco-page-gutter, 48px))),
     100%
@@ -4839,6 +4846,52 @@ body.view-editview .block.row.has--block-width--full:not(.is-nested-block):not(.
   padding-right: var(--deco-page-gutter, 48px) !important;
   width: 100% !important;
   box-sizing: border-box !important;
+}
+
+/* Rows nested inside row columns must not inherit outer page-gutter padding or side margins */
+#page-document .row-column .block.row > .block-inner-container,
+.view-wrapper .row-column .block.row > .block-inner-container,
+#view .row-column .block.row > .block-inner-container,
+#page-edit .row-column .block.row > .block-inner-container,
+#page-add .row-column .block.row > .block-inner-container,
+.blocks-form .row-column .block.row > .block-inner-container,
+body.view-editview .row-column .block.row > .block-inner-container,
+body.view-addview .row-column .block.row > .block-inner-container,
+body.content-view-edit .row-column .block.row > .block-inner-container,
+.row-column .block.row > .block-inner-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#page-document .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+#page-document .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+.view-wrapper .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+.view-wrapper .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+#view .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+#view .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+#page-edit .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+#page-edit .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+#page-add .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+#page-add .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+.blocks-form .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+.blocks-form .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+body.view-editview .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+body.view-editview .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+body.view-addview .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+body.view-addview .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+body.content-view-edit .row-column .block.row:not(.has--background):not(.has--background-image):not([class*='-box']):not([class*='has--style_name--']),
+body.content-view-edit .row-column .block.row.has--style_name--none:not(.has--background):not(.has--background-image):not([class*='-box']),
+.row-column .block-editor-row,
+.row-column .ui.drag.block.inner.row {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* Volto Button Block Styles */
